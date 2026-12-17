@@ -1,0 +1,138 @@
+const API = '/api';
+
+async function j(r) {
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'Gabim në server');
+  return data;
+}
+
+export async function fetchCategories() {
+  return j(await fetch(`${API}/categories`));
+}
+
+export async function fetchCities() {
+  return j(await fetch(`${API}/cities`));
+}
+
+export async function fetchSettings() {
+  return j(await fetch(`${API}/settings`));
+}
+
+export async function fetchStats() {
+  return j(await fetch(`${API}/stats`));
+}
+
+export async function fetchProfessionals(params = {}) {
+  const qs = new URLSearchParams();
+  if (params.category) qs.set('category', params.category);
+  if (params.city) qs.set('city', params.city);
+  if (params.county) qs.set('county', params.county);
+  if (params.search) qs.set('search', params.search);
+  const r = await fetch(`${API}/professionals?${qs.toString()}`);
+  return j(r);
+}
+
+export async function registerProfessional(payload) {
+  return j(await fetch(`${API}/professionals`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  }));
+}
+
+// Zvogëlon foton (max 1600px, JPEG) para ngarkimit, që fotot nga telefoni të mos e kalojnë kufirin.
+function compressImage(file, maxSide = 1600, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Foto e pavlefshme'))), 'image/jpeg', quality);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Foto e pavlefshme')); };
+    img.src = url;
+  });
+}
+
+export async function uploadPhoto(file) {
+  const blob = await compressImage(file);
+  const base64 = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+  const data = await j(await fetch(`${API}/upload`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fileName: 'photo.jpg', fileBase64: base64, contentType: 'image/jpeg' }),
+  }));
+  return data.url;
+}
+
+// ---- Admin helpers (require the admin session token) ----
+
+export async function checkAdmin(token) {
+  if (!token) return false;
+  const r = await fetch(`${API}/admin`, { headers: { Authorization: `Bearer ${token}` } });
+  return r.ok;
+}
+
+export async function adminFetchAll(token, status = 'all') {
+  return j(await fetch(`${API}/admin?status=${status}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  }));
+}
+
+export async function adminApprove(token, id, approved) {
+  return j(await fetch(`${API}/admin`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ id, approved }),
+  }));
+}
+
+export async function adminDelete(token, id) {
+  return j(await fetch(`${API}/admin`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ id }),
+  }));
+}
+
+export async function adminAddCity(token, name, county) {
+  return j(await fetch(`${API}/cities`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ name, county }),
+  }));
+}
+
+export async function adminDeleteCity(token, id) {
+  return j(await fetch(`${API}/cities`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ id }),
+  }));
+}
+
+export async function adminUpdateSettings(token, public_phone, public_email) {
+  return j(await fetch(`${API}/settings`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ public_phone, public_email }),
+  }));
+}
+
+export async function adminUpdateAccount(token, payload) {
+  return j(await fetch(`${API}/account`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(payload),
+  }));
+}

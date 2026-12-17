@@ -1,0 +1,24 @@
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { AuthProvider } from './contexts/AuthContext';
+import Header from './components/Header';
+import Footer from './components/Footer';
+import Home from './pages/Home';
+import Register from './pages/Register';
+import Admin from './pages/Admin';
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <div className="min-h-screen flex flex-col bg-white text-[#17201e]">
+          <Routes>
+            <Route path="/" element={<><Header /><main className="flex-1"><Home /></main><Footer /></>} />
+            <Route path="/regjistrohu" element={<><Header /><main className="flex-1"><Register /></main><Footer /></>} />
+            <Route path="/admin" element={<Admin />} />
+            <Route path="*" element={<><Header /><main className="flex-1"><Home /></main><Footer /></>} />
+          </Routes>
+        </div>
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}

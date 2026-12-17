@@ -1,0 +1,103 @@
+-- =====================================================================
+-- Mjeshtri.al — skema e databazës (Supabase)
+-- Ekzekutoje në: Supabase > SQL Editor > New query > Run
+-- Mund të ekzekutohet disa herë pa problem.
+-- =====================================================================
+
+-- 1) KATEGORITË ---------------------------------------------------------
+create table if not exists public.categories (
+  id         bigint generated always as identity primary key,
+  name       text not null unique,
+  icon       text not null default 'ellipsis',
+  sort_order int  not null default 0
+);
+
+-- 2) QYTETET ------------------------------------------------------------
+create table if not exists public.cities (
+  id     bigint generated always as identity primary key,
+  name   text not null,
+  county text not null default '',
+  unique (name, county)
+);
+
+-- 3) PROFESIONISTËT -----------------------------------------------------
+create table if not exists public.professionals (
+  id                uuid primary key default gen_random_uuid(),
+  first_name        text not null,
+  last_name         text not null,
+  phone             text not null,
+  email             text not null default '',
+  category_id       bigint references public.categories(id) on delete set null,
+  category_name     text not null,
+  custom_profession text,
+  city_id           bigint references public.cities(id) on delete set null,
+  city_name         text not null,
+  county            text not null default '',
+  description       text not null default '',
+  experience        int  not null default 0,
+  profile_photo_url text,
+  work_photos       text[] not null default '{}',
+  approved          boolean not null default false,
+  created_at        timestamptz not null default now()
+);
+create index if not exists professionals_approved_idx on public.professionals (approved, created_at desc);
+create index if not exists professionals_category_idx on public.professionals (lower(category_name));
+create index if not exists professionals_city_idx     on public.professionals (lower(city_name));
+
+-- 4) CILËSIMET E FAQES (një rresht i vetëm) -----------------------------
+create table if not exists public.site_settings (
+  id           int primary key default 1 check (id = 1),
+  admin_email  text not null default '',
+  public_phone text not null default '',
+  public_email text not null default '',
+  updated_at   timestamptz not null default now()
+);
+insert into public.site_settings (id) values (1) on conflict (id) do nothing;
+
+-- 5) SIGURIA (RLS) --------------------------------------------------------
+-- Pa asnjë politikë publike: çelësi "anon" (që duket në browser) nuk mund
+-- të lexojë apo ndryshojë asgjë direkt. E gjithë qasja kalon nga /api
+-- (që përdor service role key, vetëm në server).
+alter table public.categories     enable row level security;
+alter table public.cities         enable row level security;
+alter table public.professionals  enable row level security;
+alter table public.site_settings  enable row level security;
+
+-- 6) FOTOT (Storage bucket publik, vetëm imazhe, max 5MB) -----------------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('mjeshtri', 'mjeshtri', true, 5242880, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update
+  set public = true,
+      file_size_limit = 5242880,
+      allowed_mime_types = array['image/jpeg','image/png','image/webp'];
+
+-- 7) TË DHËNA FILLESTARE ----------------------------------------------------
+insert into public.categories (name, icon, sort_order) values
+  ('Elektricistë',  'zap',          1),
+  ('Hidraulikë',    'droplets',     2),
+  ('Murator',       'brick-wall',   3),
+  ('Marangozë',     'hammer',       4),
+  ('Bojaxhi',       'paint-roller', 5),
+  ('Saldator',      'cog',          6),
+  ('Kondicionerë & Ngrohje', 'wrench', 7),
+  ('Kopshtar',      'trees',        8),
+  ('Mekanik',       'car',          9),
+  ('Pastrim',       'sparkles',    10),
+  ('IT & Teknologji','laptop',     11),
+  ('Të tjerë',      'ellipsis',   99)
+on conflict (name) do nothing;
+
+insert into public.cities (name, county) values
+  ('Tiranë','Tiranë'),('Durrës','Durrës'),('Vlorë','Vlorë'),('Shkodër','Shkodër'),
+  ('Elbasan','Elbasan'),('Korçë','Korçë'),('Fier','Fier'),('Berat','Berat'),
+  ('Lushnjë','Fier'),('Pogradec','Korçë'),('Kamëz','Tiranë'),('Kavajë','Tiranë'),
+  ('Lezhë','Lezhë'),('Gjirokastër','Gjirokastër'),('Sarandë','Vlorë'),('Kukës','Kukës'),
+  ('Dibër','Dibër'),('Laç','Lezhë'),('Krujë','Durrës'),('Përmet','Gjirokastër')
+on conflict (name, county) do nothing;
+
+-- 8) ADMINISTRATORI ---------------------------------------------------------
+-- ZËVENDËSO emailin më poshtë me emailin tënd, para se ta ekzekutosh.
+-- Të njëjtin email duhet ta krijosh te Supabase > Authentication > Users.
+update public.site_settings
+   set admin_email = 'surjabasha43@gmail.com'
+ where id = 1;

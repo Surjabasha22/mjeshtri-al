@@ -1,0 +1,78 @@
+import { X, MapPin, Phone, Mail, Briefcase, Clock } from 'lucide-react';
+import { professionLabel, initials } from './ProfessionalCard';
+
+export default function ProfessionalModal({ pro, onClose }) {
+  if (!pro) return null;
+  const displayCat = professionLabel(pro);
+  const init = initials(pro);
+  const photos = Array.isArray(pro.work_photos) ? pro.work_photos.filter(Boolean) : [];
+  const fullName = `${pro.first_name || ''} ${pro.last_name || ''}`.trim();
+
+  return (
+    <div className="fixed inset-0 bg-black/70 z-[300] flex items-center justify-center p-4" onClick={onClose}>
+      <div className="bg-white max-w-lg w-full rounded-3xl overflow-hidden relative max-h-[92vh] overflow-y-auto thin-scroll" onClick={(e) => e.stopPropagation()}>
+        <div className="p-6">
+          <div className="flex justify-between items-start mb-5">
+            <div className="flex gap-4">
+              {pro.profile_photo_url ? (
+                <img src={pro.profile_photo_url} className="w-20 h-20 rounded-3xl object-cover" alt={fullName} />
+              ) : (
+                <div className="w-20 h-20 rounded-3xl bg-[#0b3b34] text-white flex items-center justify-center font-black text-2xl">{init}</div>
+              )}
+              <div>
+                <div className="font-black text-2xl text-[#17201e]">{fullName}</div>
+                <div className="text-[#ff7a1a] font-semibold">{displayCat}</div>
+                <div className="mt-1 flex items-center gap-1 text-sm text-[#687572]">
+                  <MapPin className="w-3.5 h-3.5" /> {pro.city_name}{pro.county ? `, ${pro.county}` : ''}
+                </div>
+              </div>
+            </div>
+            <button onClick={onClose} className="text-[#687572] hover:text-[#17201e] p-1" aria-label="Mbyll"><X className="w-5 h-5" /></button>
+          </div>
+
+          {pro.description && (
+            <div className="mb-5">
+              <div className="font-semibold text-[#17201e] mb-1">Përshkrimi</div>
+              <p className="text-[#5c6a67] text-sm leading-relaxed">{pro.description}</p>
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-3 mb-5">
+            {pro.experience > 0 && (
+              <div className="bg-[#f5f8f7] rounded-2xl p-3">
+                <div className="text-xs text-[#687572] flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> Eksperiencë</div>
+                <div className="font-bold text-[#17201e]">{pro.experience} vite</div>
+              </div>
+            )}
+            <div className="bg-[#f5f8f7] rounded-2xl p-3">
+              <div className="text-xs text-[#687572] flex items-center gap-1"><Briefcase className="w-3.5 h-3.5" /> Kategoria</div>
+              <div className="font-bold text-[#17201e] truncate">{pro.category_name}</div>
+            </div>
+          </div>
+
+          {photos.length > 0 && (
+            <div className="mb-5">
+              <div className="font-semibold text-[#17201e] mb-2">Punime</div>
+              <div className="grid grid-cols-3 gap-2">
+                {photos.map((src, i) => (
+                  <a key={i} href={src} target="_blank" rel="noreferrer" className="aspect-square rounded-xl overflow-hidden bg-[#f5f8f7] block">
+                    <img src={src} alt={`Punim ${i + 1}`} className="w-full h-full object-cover hover:scale-105 transition-transform" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="flex gap-3">
+            {pro.phone && (
+              <a href={`tel:${pro.phone}`} className="flex-1 py-3.5 bg-[#0b3b34] text-white font-bold text-center rounded-2xl hover:bg-[#14584d] transition-colors flex items-center justify-center gap-2"><Phone className="w-4 h-4" /> Telefono</a>
+            )}
+            {pro.email && (
+              <a href={`mailto:${pro.email}`} className="flex-1 py-3.5 border border-[#dfe7e4] font-bold text-center rounded-2xl hover:bg-[#f5f8f7] transition-colors flex items-center justify-center gap-2 text-[#17201e]"><Mail className="w-4 h-4" /> Email</a>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

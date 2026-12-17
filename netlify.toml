@@ -1,0 +1,20 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Route every /api/* request to the Netlify Function adapter.
+# :splat carries the route name (e.g. "professionals"); original query params are preserved.
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api?path=:splat"
+  status = 200
+  force = true
+
+# SPA fallback — only applies to paths that are NOT a real static file (force=false by default).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
