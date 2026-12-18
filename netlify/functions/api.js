@@ -28,7 +28,7 @@ export default async (request, context) => {
   // Netlify v2 pasqyron URL-në origjinale (/api/categories), jo atë të rishkruar,
   // prandaj emrin e rrugës e marrim nga pathname kur ?path= mungon.
   const pathParam = url.searchParams.get('path')
-    || url.pathname.replace(/^\/(?:\.netlify\/functions\/)?api\/?/, '');
+    || url.pathname.replace(/^\/(?:\.netlify\/functions\/)?(?:api\/?)?/, '');
   const name = pathParam.split('/')[0].replace(/\.xml$/, '');
   const handler = handlers[name];
 
