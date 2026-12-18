@@ -10,7 +10,7 @@ export default function Footer() {
   const wa = whatsappLink(s.public_phone, '', 'Përshëndetje, kam një pyetje për Mjeshtri.al.');
   return (
     <footer className="bg-[#0b3b34] text-white/70">
-      <div className="max-w-screen-xl mx-auto px-6 py-12 text-sm">
+      <div className="max-w-screen-xl mx-auto px-6 pt-12 pb-28 md:pb-12 text-sm">
         <div className="flex flex-col md:flex-row justify-between gap-y-8">
           <div>
             <div className="flex items-center gap-x-3 text-white">
