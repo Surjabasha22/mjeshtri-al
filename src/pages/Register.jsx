@@ -200,9 +200,9 @@ export default function Register() {
             <textarea value={form.description} onChange={(e) => set('description', e.target.value)} rows={4} className={inputCls} placeholder="Përshkruani shërbimet që ofroni, eksperiencën, etj." />
           </div>
 
-          <ImageUpload label="Foto e profilit" value={profilePhoto} onChange={setProfilePhoto} hint="Një foto e qartë e juaj ose e logos suaj." />
+          <ImageUpload maxSide={600} quality={0.8} label="Foto e profilit" value={profilePhoto} onChange={setProfilePhoto} hint="Një foto e qartë e juaj ose e logos suaj." />
 
-          <ImageUpload multiple label="Foto të punimeve" value={workPhotos} onChange={setWorkPhotos} hint="Shtoni foto të punimeve tuaja për të tërhequr klientë." />
+          <ImageUpload multiple max={6} maxSide={1200} quality={0.78} label="Foto të punimeve" value={workPhotos} onChange={setWorkPhotos} hint="Shtoni deri në 6 foto të punimeve tuaja për të tërhequr klientë." />
 
           <button type="submit" disabled={submitting} className="w-full h-14 bg-[#ff7a1a] hover:bg-[#df5e00] text-white font-bold rounded-2xl flex items-center justify-center gap-2 disabled:opacity-60 transition-colors">
             {submitting ? <><Loader2 className="w-5 h-5 animate-spin" /> Duke dërguar...</> : 'Dërgo regjistrimin'}

@@ -99,7 +99,7 @@ export default async function handler(req, res) {
       const okBase = `${(process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\/$/, '')}/storage/v1/object/public/mjeshtri/`;
       const okUrl = (u) => typeof u === 'string' && u.startsWith(okBase);
       const profilePhoto = okUrl(b.profile_photo_url) ? b.profile_photo_url : null;
-      const workPhotos = (Array.isArray(b.work_photos) ? b.work_photos : []).filter(okUrl).slice(0, 8);
+      const workPhotos = (Array.isArray(b.work_photos) ? b.work_photos : []).filter(okUrl).slice(0, 6);
 
       const isOther = (categoryName || '').toLowerCase() === 'të tjerë';
       if (isOther && !b.custom_profession) {

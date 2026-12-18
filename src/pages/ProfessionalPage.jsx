@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MapPin, Phone, Mail, Briefcase, Clock, ArrowLeft } from 'lucide-react';
 import { fetchProfessional } from '../lib/api';
-import { professionLabel, initials } from '../components/ProfessionalCard';
+import { professionLabel, initials, whatsappLink } from '../components/ProfessionalCard';
 
 function setMeta(name, content, attr = 'name') {
   let el = document.head.querySelector(`meta[${attr}="${name}"]`);
@@ -85,6 +85,7 @@ export default function ProfessionalPage() {
 
   const fullName = `${pro.first_name} ${pro.last_name}`.trim();
   const photos = Array.isArray(pro.work_photos) ? pro.work_photos.filter(Boolean) : [];
+  const wa = whatsappLink(pro.phone, pro.first_name);
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-10">
@@ -135,7 +136,8 @@ export default function ProfessionalPage() {
         </div>
       )}
 
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
+        {wa && <a href={wa} target="_blank" rel="noreferrer" className="w-full py-3.5 bg-[#25D366] text-white font-bold text-center rounded-2xl">WhatsApp</a>}
         {pro.phone && <a href={`tel:${pro.phone}`} className="flex-1 py-3.5 bg-[#0b3b34] text-white font-bold text-center rounded-2xl flex items-center justify-center gap-2"><Phone className="w-4 h-4" /> Telefono</a>}
         {pro.email && <a href={`mailto:${pro.email}`} className="flex-1 py-3.5 border border-[#dfe7e4] font-bold text-center rounded-2xl flex items-center justify-center gap-2 text-[#17201e]"><Mail className="w-4 h-4" /> Email</a>}
       </div>

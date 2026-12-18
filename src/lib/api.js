@@ -63,8 +63,8 @@ function compressImage(file, maxSide = 1600, quality = 0.82) {
   });
 }
 
-export async function uploadPhoto(file) {
-  const blob = await compressImage(file);
+export async function uploadPhoto(file, opts = {}) {
+  const blob = await compressImage(file, opts.maxSide || 1200, opts.quality || 0.78);
   const base64 = await new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result).split(',')[1]);

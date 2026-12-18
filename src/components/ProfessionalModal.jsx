@@ -1,5 +1,5 @@
 import { X, MapPin, Phone, Mail, Briefcase, Clock } from 'lucide-react';
-import { professionLabel, initials } from './ProfessionalCard';
+import { professionLabel, initials, whatsappLink } from './ProfessionalCard';
 
 export default function ProfessionalModal({ pro, onClose }) {
   if (!pro) return null;
@@ -7,6 +7,7 @@ export default function ProfessionalModal({ pro, onClose }) {
   const init = initials(pro);
   const photos = Array.isArray(pro.work_photos) ? pro.work_photos.filter(Boolean) : [];
   const fullName = `${pro.first_name || ''} ${pro.last_name || ''}`.trim();
+  const wa = whatsappLink(pro.phone, pro.first_name);
 
   return (
     <div className="fixed inset-0 bg-black/70 z-[300] flex items-center justify-center p-4" onClick={onClose}>
@@ -64,7 +65,10 @@ export default function ProfessionalModal({ pro, onClose }) {
           )}
 
           <a href={`/mjeshtri/${pro.id}`} className="block text-center text-sm text-[#0b3b34] font-semibold underline mb-3">Hap faqen e plotë të profilit</a>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
+            {wa && (
+              <a href={wa} target="_blank" rel="noreferrer" className="w-full py-3.5 bg-[#25D366] text-white font-bold text-center rounded-2xl hover:bg-[#1ebe5b] transition-colors">WhatsApp</a>
+            )}
             {pro.phone && (
               <a href={`tel:${pro.phone}`} className="flex-1 py-3.5 bg-[#0b3b34] text-white font-bold text-center rounded-2xl hover:bg-[#14584d] transition-colors flex items-center justify-center gap-2"><Phone className="w-4 h-4" /> Telefono</a>
             )}

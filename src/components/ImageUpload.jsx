@@ -2,20 +2,26 @@ import { useState } from 'react';
 import { Upload, X, Loader2, Camera, ImagePlus } from 'lucide-react';
 import { uploadPhoto } from '../lib/api';
 
-export default function ImageUpload({ multiple = false, value, onChange, label, hint }) {
+export default function ImageUpload({ multiple = false, value, onChange, label, hint, max = 6, maxSide, quality }) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const items = multiple ? (value || []) : (value ? [value] : []);
 
   const handleFiles = async (fileList) => {
-    const files = Array.from(fileList).filter((f) => f.type.startsWith('image/'));
+    const slots = multiple ? Math.max(0, max - items.length) : 1;
+    const all = Array.from(fileList).filter((f) => f.type.startsWith('image/'));
+    if (multiple && all.length > slots) {
+      setError(slots === 0 ? `Mund të shtosh maksimumi ${max} foto.` : `Mund të shtosh edhe vetëm ${slots} foto (maksimumi ${max}). U ngarkuan të parat ${slots}.`);
+    } else {
+      setError('');
+    }
+    const files = all.slice(0, slots);
     if (!files.length) return;
     setUploading(true);
-    setError('');
     try {
       const urls = [];
       for (const f of files) {
-        const url = await uploadPhoto(f);
+        const url = await uploadPhoto(f, { maxSide, quality });
         if (url) urls.push(url);
       }
       if (multiple) onChange([...items, ...urls]);
@@ -44,7 +50,7 @@ export default function ImageUpload({ multiple = false, value, onChange, label, 
             </button>
           </div>
         ))}
-        {(multiple || items.length === 0) && (
+        {(multiple ? items.length < max : items.length === 0) && (
           <label className="w-24 h-24 rounded-2xl border-2 border-dashed border-[#cdd8d4] flex flex-col items-center justify-center cursor-pointer hover:border-[#ff7a1a] hover:bg-[#fff8f2] transition-colors text-[#687572]">
             {uploading ? (
               <Loader2 className="w-5 h-5 animate-spin text-[#ff7a1a]" />
@@ -57,7 +63,8 @@ export default function ImageUpload({ multiple = false, value, onChange, label, 
           </label>
         )}
       </div>
-      {hint && <p className="text-xs text-[#687572] mt-2">{hint}</p>}
+      {multiple && <p className="text-xs text-[#687572] mt-2">{items.length}/{max} foto</p>}
+      {hint && <p className="text-xs text-[#687572] mt-1">{hint}</p>}
       {error && <p className="text-xs text-red-600 mt-1">{error}</p>}
       {uploading && <p className="text-xs text-[#ff7a1a] mt-1">Duke ngarkuar...</p>}
     </div>

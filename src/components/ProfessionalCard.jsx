@@ -5,6 +5,19 @@ export function professionLabel(pro) {
   return isOther && pro?.custom_profession ? pro.custom_profession : (pro?.category_name || 'Profesionist');
 }
 
+// Ndërton lidhjen e WhatsApp nga numri i telefonit (shqiptar ose me kod ndërkombëtar).
+export function whatsappLink(phone, name = '') {
+  let d = String(phone || '').replace(/[^\d+]/g, '');
+  if (!d) return null;
+  if (d.startsWith('+')) d = d.slice(1);
+  else if (d.startsWith('00')) d = d.slice(2);
+  else if (d.startsWith('0')) d = '355' + d.slice(1);
+  else if (!d.startsWith('355') && d.length <= 9) d = '355' + d;
+  if (d.length < 9 || d.length > 15) return null;
+  const text = encodeURIComponent(`Përshëndetje${name ? ' ' + name : ''}, ju gjeta te Mjeshtri.al dhe do të kisha nevojë për shërbimin tuaj.`);
+  return `https://wa.me/${d}?text=${text}`;
+}
+
 export function initials(pro) {
   return ((pro?.first_name?.[0] || '') + (pro?.last_name?.[0] || '')).toUpperCase();
 }
