@@ -103,6 +103,14 @@ export async function adminApprove(token, id, approved) {
   }));
 }
 
+export async function adminUpdateProfile(token, id, fields) {
+  return j(await fetch(`${API}/admin`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ id, fields }),
+  }));
+}
+
 export async function adminDelete(token, id) {
   return j(await fetch(`${API}/admin`, {
     method: 'DELETE',

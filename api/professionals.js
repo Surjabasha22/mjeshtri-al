@@ -1,6 +1,7 @@
 import supabase from './db-client.js';
 import { createHash } from 'node:crypto';
 import { corsHeaders, handleOptions } from './admin-auth.js';
+import { socialUrl } from './validators.js';
 
 const COLS = 'id, first_name, last_name, phone, email, category_name, custom_profession, city_name, county, description, experience, profile_photo_url, work_photos, facebook_url, instagram_url, google_maps_url, is_demo, created_at';
 
@@ -13,33 +14,6 @@ async function getRotationHours() {
   return rotCache.v;
 }
 const rank = (id, seed) => parseInt(createHash('md5').update(`${id}:${seed}`).digest('hex').slice(0, 8), 16);
-
-// Pastron dhe kontrollon lidhjet sociale; kthen null nëse është bosh, ose 'INVALID'.
-function socialUrl(value, kind) {
-  let s = String(value ?? '').trim();
-  if (!s) return null;
-  if (s.length > 300) return 'INVALID';
-  if (kind === 'instagram' && /^@?[A-Za-z0-9._]{2,30}$/.test(s)) {
-    return `https://www.instagram.com/${s.replace(/^@/, '')}`;
-  }
-  if (!/^https?:\/\//i.test(s)) s = `https://${s}`;
-  let u;
-  try { u = new URL(s); } catch { return 'INVALID'; }
-  if (u.protocol !== 'https:' && u.protocol !== 'http:') return 'INVALID';
-  const host = u.hostname.toLowerCase().replace(/^(www|m|web|l)\./, '');
-  const is = (h) => host === h || host.endsWith(`.${h}`);
-  const path = u.pathname.toLowerCase();
-  let ok = false;
-  if (kind === 'facebook') ok = is('facebook.com') || is('fb.com') || is('fb.me');
-  else if (kind === 'instagram') ok = is('instagram.com') || is('instagr.am');
-  else if (kind === 'maps') {
-    ok = host === 'maps.google.com' || host === 'maps.app.goo.gl' || host === 'g.page' || host === 'share.google'
-      || ((host === 'google.com' || host === 'google.al' || host === 'goo.gl') && path.startsWith('/maps'));
-  }
-  if (!ok) return 'INVALID';
-  u.protocol = 'https:';
-  return u.toString();
-}
 
 export default async function handler(req, res) {
   corsHeaders(res);

@@ -4,10 +4,11 @@ import {
   adminUpdateSettings, adminUpdateAccount, fetchCities, fetchSettings,
 } from '../lib/api';
 import ProfessionalModal from './ProfessionalModal';
+import EditProfileModal from './EditProfileModal';
 import { professionLabel, initials } from './ProfessionalCard';
 import {
   Hammer, LogOut, Users, MapPin, Settings, Lock, Check, X, Trash2, Plus,
-  Loader2, CheckCircle, Clock, Eye, Save, AlertCircle, Phone, Mail, Building2,
+  Pencil, Loader2, CheckCircle, Clock, Eye, Save, AlertCircle, Phone, Mail, Building2,
 } from 'lucide-react';
 
 const inputCls = 'w-full border border-[#dfe7e4] rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff7a1a]/30';
@@ -26,6 +27,7 @@ export default function AdminDashboard({ token, onLogout }) {
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
   const [viewPro, setViewPro] = useState(null);
+  const [editPro, setEditPro] = useState(null);
 
   const loadPros = useCallback(async (status) => {
     setLoadingPros(true);
@@ -139,12 +141,14 @@ export default function AdminDashboard({ token, onLogout }) {
                       )}
                       <div className="flex-1 min-w-[180px]">
                         <div className="font-bold text-[#17201e] flex items-center gap-2">{p.first_name} {p.last_name}
+                          {p.is_demo && <span className="text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Demonstrim</span>}
                           {p.approved ? <span className="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">I miratuar</span> : <span className="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">Në pritje</span>}
                         </div>
                         <div className="text-sm text-[#ff7a1a] font-semibold">{lbl}</div>
                         <div className="text-xs text-[#687572] mt-0.5">{p.city_name}{p.county ? `, ${p.county}` : ''} • {p.phone}{p.email ? ` • ${p.email}` : ''}</div>
                       </div>
                       <div className="flex items-center gap-2">
+                        <button onClick={() => setEditPro(p)} className="h-10 px-3 bg-[#ff7a1a] hover:bg-[#df5e00] text-white rounded-2xl text-sm font-semibold flex items-center gap-1" title="Ndrysho"><Pencil className="w-4 h-4" /> Ndrysho</button>
                         <button onClick={() => setViewPro(p)} className="w-10 h-10 border border-[#dfe7e4] rounded-2xl flex items-center justify-center hover:bg-[#f5f8f7] text-[#17201e]" title="Shiko"><Eye className="w-4 h-4" /></button>
                         {p.approved ? (
                           <button onClick={() => onApprove(p.id, false)} disabled={busy} className="h-10 px-3 border border-[#dfe7e4] rounded-2xl text-sm font-semibold hover:bg-[#f5f8f7] text-[#17201e] flex items-center gap-1"><X className="w-4 h-4" /> Hiq</button>
@@ -247,6 +251,7 @@ export default function AdminDashboard({ token, onLogout }) {
       </div>
 
       {viewPro && <ProfessionalModal pro={viewPro} onClose={() => setViewPro(null)} />}
+      {editPro && <EditProfileModal pro={editPro} token={token} onClose={() => setEditPro(null)} onSaved={() => { setEditPro(null); flash('Profili u ruajt.'); loadPros(proStatus); }} />}
     </div>
   );
 }
