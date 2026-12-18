@@ -11,7 +11,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <div className="min-h-screen flex flex-col bg-white text-[#17201e]">
+        <div className="min-h-screen flex flex-col bg-white text-[#17201e] overflow-x-hidden">
           <Routes>
             <Route path="/" element={<><Header /><main className="flex-1"><Home /></main><Footer /></>} />
             <Route path="/regjistrohu" element={<><Header /><main className="flex-1"><Register /></main><Footer /></>} />

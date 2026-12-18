@@ -1,7 +1,12 @@
+import { useState } from 'react';
 import { X, MapPin, Phone, Mail, Briefcase, Clock } from 'lucide-react';
 import { professionLabel, initials, whatsappLink } from './ProfessionalCard';
+import PhotoViewer from './PhotoViewer';
+import { useBackClose } from '../lib/useBackClose';
 
 export default function ProfessionalModal({ pro, onClose }) {
+  const [viewer, setViewer] = useState(null);
+  useBackClose(onClose);
   if (!pro) return null;
   const displayCat = professionLabel(pro);
   const init = initials(pro);
@@ -56,9 +61,9 @@ export default function ProfessionalModal({ pro, onClose }) {
               <div className="font-semibold text-[#17201e] mb-2">Punime</div>
               <div className="grid grid-cols-3 gap-2">
                 {photos.map((src, i) => (
-                  <a key={i} href={src} target="_blank" rel="noreferrer" className="aspect-square rounded-xl overflow-hidden bg-[#f5f8f7] block">
-                    <img src={src} alt={`Punim ${i + 1}`} className="w-full h-full object-cover hover:scale-105 transition-transform" />
-                  </a>
+                  <button type="button" key={i} onClick={() => setViewer(i)} className="aspect-square rounded-xl overflow-hidden bg-[#f5f8f7] block">
+                    <img src={src} alt={`Punim ${i + 1}`} loading="lazy" className="w-full h-full object-cover hover:scale-105 transition-transform" />
+                  </button>
                 ))}
               </div>
             </div>
@@ -78,6 +83,7 @@ export default function ProfessionalModal({ pro, onClose }) {
           </div>
         </div>
       </div>
+      {viewer !== null && <PhotoViewer photos={photos} start={viewer} onClose={() => setViewer(null)} />}
     </div>
   );
 }

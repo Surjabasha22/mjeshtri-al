@@ -6,15 +6,15 @@ export default function Hero({ onSearch }) {
   const submit = (e) => { e.preventDefault(); onSearch(q); };
   const quick = ['Elektricist', 'Hidraulik', 'IT', 'Marangoz'];
   return (
-    <section className="bg-[#fbfdfc] pt-14 pb-20 md:pt-24 md:pb-24">
+    <section className="bg-[#fbfdfc] pt-10 pb-16 md:pt-24 md:pb-24">
       <div className="max-w-screen-xl mx-auto px-6">
-        <div className="grid md:grid-cols-12 gap-12 items-center">
+        <div className="grid md:grid-cols-12 gap-10 md:gap-12 items-center">
           <div className="md:col-span-7">
             <div className="inline-flex items-center gap-x-2 px-4 h-9 rounded-3xl border border-[#cde7e1] text-sm font-semibold text-[#14584d] mb-6">
               <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
               Platforma shqiptare e profesionistëve
             </div>
-            <h1 className="text-5xl md:text-7xl font-black tracking-tighter leading-[1.05] text-[#17201e]">
+            <h1 className="text-[2.5rem] sm:text-5xl md:text-7xl font-black tracking-tighter leading-[1.05] text-[#17201e] break-words">
               Gjej profesionistin<br />e duhur, <span className="text-[#ff7a1a]">pa humbur kohë.</span>
             </h1>
             <p className="mt-6 max-w-md text-lg md:text-xl text-[#5c6a67]">
@@ -36,11 +36,11 @@ export default function Hero({ onSearch }) {
               ))}
             </div>
           </div>
-          <div className="md:col-span-5 relative hidden md:block">
-            <div className="aspect-[16/13] bg-gradient-to-br from-[#14584d] to-[#0b3b34] rounded-[3.5rem] overflow-hidden shadow-2xl">
+          <div className="md:col-span-5 relative mb-6 md:mb-0">
+            <div className="aspect-[16/11] md:aspect-[16/13] bg-gradient-to-br from-[#14584d] to-[#0b3b34] rounded-[2rem] md:rounded-[3.5rem] overflow-hidden shadow-2xl">
               <img src="/hero.jpg" alt="Profesionist" className="w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
             </div>
-            <div className="absolute -bottom-4 -left-4 bg-white p-4 rounded-2xl shadow-xl border border-[#dfe7e4]">
+            <div className="absolute -bottom-4 left-3 md:-left-4 bg-white p-4 rounded-2xl shadow-xl border border-[#dfe7e4]">
               <div className="flex items-center gap-x-3">
                 <div className="w-10 h-10 bg-[#e6f4f1] rounded-xl flex items-center justify-center text-[#14584d]"><BadgeCheck className="w-5 h-5" /></div>
                 <div>

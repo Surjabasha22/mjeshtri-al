@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { MapPin, Phone, Mail, Briefcase, Clock, ArrowLeft } from 'lucide-react';
 import { fetchProfessional } from '../lib/api';
 import { professionLabel, initials, whatsappLink } from '../components/ProfessionalCard';
+import PhotoViewer from '../components/PhotoViewer';
 
 function setMeta(name, content, attr = 'name') {
   let el = document.head.querySelector(`meta[${attr}="${name}"]`);
@@ -18,6 +19,7 @@ export default function ProfessionalPage() {
   const { id } = useParams();
   const [pro, setPro] = useState(null);
   const [state, setState] = useState('loading');
+  const [viewer, setViewer] = useState(null);
 
   useEffect(() => {
     let alive = true;
@@ -128,9 +130,9 @@ export default function ProfessionalPage() {
           <h2 className="font-semibold text-[#17201e] mb-2">Punime</h2>
           <div className="grid grid-cols-3 gap-2">
             {photos.map((src, i) => (
-              <a key={i} href={src} target="_blank" rel="noreferrer" className="aspect-square rounded-xl overflow-hidden bg-[#f5f8f7] block">
+              <button type="button" key={i} onClick={() => setViewer(i)} className="aspect-square rounded-xl overflow-hidden bg-[#f5f8f7] block">
                 <img src={src} alt={`Punim ${i + 1} nga ${fullName}`} loading="lazy" className="w-full h-full object-cover" />
-              </a>
+              </button>
             ))}
           </div>
         </div>
@@ -141,6 +143,7 @@ export default function ProfessionalPage() {
         {pro.phone && <a href={`tel:${pro.phone}`} className="flex-1 py-3.5 bg-[#0b3b34] text-white font-bold text-center rounded-2xl flex items-center justify-center gap-2"><Phone className="w-4 h-4" /> Telefono</a>}
         {pro.email && <a href={`mailto:${pro.email}`} className="flex-1 py-3.5 border border-[#dfe7e4] font-bold text-center rounded-2xl flex items-center justify-center gap-2 text-[#17201e]"><Mail className="w-4 h-4" /> Email</a>}
       </div>
+      {viewer !== null && <PhotoViewer photos={photos} start={viewer} onClose={() => setViewer(null)} />}
     </div>
   );
 }
