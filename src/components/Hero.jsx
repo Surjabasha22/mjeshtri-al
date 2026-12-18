@@ -10,11 +10,11 @@ export default function Hero({ onSearch }) {
       <div className="max-w-screen-xl mx-auto px-6">
         <div className="grid md:grid-cols-12 gap-10 md:gap-12 items-center">
           <div className="md:col-span-7">
-            <div className="inline-flex items-center gap-x-2 px-4 h-9 rounded-3xl border border-[#cde7e1] text-sm font-semibold text-[#14584d] mb-6">
-              <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+            <div className="inline-flex items-center gap-x-2 px-4 py-2 min-h-9 rounded-3xl border border-[#cde7e1] text-[13px] sm:text-sm leading-snug font-semibold text-[#14584d] mb-6">
+              <span className="w-2 h-2 shrink-0 bg-emerald-500 rounded-full animate-pulse"></span>
               Platforma shqiptare e profesionistëve
             </div>
-            <h1 className="text-[2.5rem] sm:text-5xl md:text-7xl font-black tracking-tighter leading-[1.05] text-[#17201e] break-words">
+            <h1 className="text-[clamp(1.9rem,10.2vw,2.5rem)] sm:text-5xl md:text-7xl font-black tracking-tighter leading-[1.05] text-[#17201e] break-words">
               Gjej profesionistin<br />e duhur, <span className="text-[#ff7a1a]">pa humbur kohë.</span>
             </h1>
             <p className="mt-6 max-w-md text-lg md:text-xl text-[#5c6a67]">
