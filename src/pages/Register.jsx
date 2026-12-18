@@ -70,7 +70,7 @@ export default function Register() {
   };
 
   const reset = () => {
-    setForm({ first_name: '', last_name: '', phone: '', email: '', category_id: '', category_name: '', custom_profession: '', city_id: '', city_name: '', county: '', new_city: false, new_city_name: '', new_city_county: '', experience: '', description: '' });
+    setForm({ first_name: '', last_name: '', phone: '', email: '', category_id: '', category_name: '', custom_profession: '', city_id: '', city_name: '', county: '', new_city: false, new_city_name: '', new_city_county: '', experience: '', description: '', facebook_url: '', instagram_url: '', google_maps_url: '' });
     setProfilePhoto(null);
     setWorkPhotos([]);
     setError('');
@@ -90,6 +90,7 @@ export default function Register() {
         city_id: form.city_id || null, city_name: form.city_name, county: form.county,
         new_city_name: form.new_city ? form.new_city_name : '', new_city_county: form.new_city ? form.new_city_county : '',
         experience: form.experience, description: form.description,
+        facebook_url: form.facebook_url, instagram_url: form.instagram_url, google_maps_url: form.google_maps_url,
         profile_photo_url: profilePhoto, work_photos: workPhotos,
       });
       setSuccess(true);
@@ -198,6 +199,16 @@ export default function Register() {
           <div>
             <label className="text-sm font-semibold block mb-1 text-[#17201e]">Përshkrimi profesional *</label>
             <textarea value={form.description} onChange={(e) => set('description', e.target.value)} rows={4} className={inputCls} placeholder="Përshkruani shërbimet që ofroni, eksperiencën, etj." />
+          </div>
+
+          <div className="rounded-2xl border border-[#dfe7e4] p-4 space-y-3">
+            <div>
+              <div className="text-sm font-semibold text-[#17201e]">Rrjetet sociale dhe Google Maps (opsionale)</div>
+              <p className="text-xs text-[#687572]">Plotëso vetëm ato që ke. Do të shfaqen te profili yt vetëm lidhjet që vendos.</p>
+            </div>
+            <input value={form.facebook_url} onChange={(e) => set('facebook_url', e.target.value)} className={inputCls} placeholder="Lidhja e Facebook, p.sh. facebook.com/emri-yt" inputMode="url" autoCapitalize="none" />
+            <input value={form.instagram_url} onChange={(e) => set('instagram_url', e.target.value)} className={inputCls} placeholder="Instagram, p.sh. @emriyt ose lidhja" autoCapitalize="none" />
+            <input value={form.google_maps_url} onChange={(e) => set('google_maps_url', e.target.value)} className={inputCls} placeholder="Lidhja e profilit tënd në Google Maps" inputMode="url" autoCapitalize="none" />
           </div>
 
           <ImageUpload maxSide={600} quality={0.8} label="Foto e profilit" value={profilePhoto} onChange={setProfilePhoto} hint="Një foto e qartë e juaj ose e logos suaj." />

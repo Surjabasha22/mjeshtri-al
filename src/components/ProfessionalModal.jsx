@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { X, MapPin, Phone, Mail, Briefcase, Clock } from 'lucide-react';
 import { professionLabel, initials, whatsappLink } from './ProfessionalCard';
 import PhotoViewer from './PhotoViewer';
+import SocialLinks from './SocialLinks';
 import { useBackClose } from '../lib/useBackClose';
 
 export default function ProfessionalModal({ pro, onClose }) {
@@ -69,6 +70,8 @@ export default function ProfessionalModal({ pro, onClose }) {
             </div>
           )}
 
+          {pro.is_demo && <div className="mb-3 rounded-2xl bg-[#fff8f2] border border-[#ffe0c2] text-[#9a4a00] text-sm p-3">Ky është një profil demonstrues, vetëm si shembull se si duket një profil.</div>}
+          <SocialLinks pro={pro} className="mb-4" />
           <a href={`/mjeshtri/${pro.id}`} className="block text-center text-sm text-[#0b3b34] font-semibold underline mb-3">Hap faqen e plotë të profilit</a>
           <div className="flex flex-wrap gap-3">
             {wa && (

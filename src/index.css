@@ -2,6 +2,7 @@
 
 html {
   scroll-behavior: smooth;
+  font-size: 92%; /* shfaqja e faqes në 92% */
 }
 
 body {

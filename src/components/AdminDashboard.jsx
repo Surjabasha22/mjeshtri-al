@@ -20,7 +20,7 @@ export default function AdminDashboard({ token, onLogout }) {
   const [cities, setCities] = useState([]);
   const [loadingCities, setLoadingCities] = useState(true);
   const [newCity, setNewCity] = useState({ name: '', county: '' });
-  const [settings, setSettings] = useState({ public_phone: '', public_email: '' });
+  const [settings, setSettings] = useState({ public_phone: '', public_email: '', rotation_hours: 6 });
   const [account, setAccount] = useState({ email: '', password: '' });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -68,7 +68,7 @@ export default function AdminDashboard({ token, onLogout }) {
   const onSaveSettings = async (e) => {
     e.preventDefault();
     setBusy(true);
-    try { const s = await adminUpdateSettings(token, settings.public_phone, settings.public_email); setSettings(s); flash('Cilësimet u ruajtën.'); } catch { flash('', 'Ruajtja dështoi.'); } finally { setBusy(false); }
+    try { const s = await adminUpdateSettings(token, settings.public_phone, settings.public_email, settings.rotation_hours); setSettings(s); flash('Cilësimet u ruajtën.'); } catch { flash('', 'Ruajtja dështoi.'); } finally { setBusy(false); }
   };
   const onSaveAccount = async (e) => {
     e.preventDefault();
@@ -212,6 +212,11 @@ export default function AdminDashboard({ token, onLogout }) {
                 <div>
                   <label className="text-sm font-semibold block mb-1 text-[#17201e]">Email publik</label>
                   <div className="relative"><Mail className="absolute left-3 top-3 w-4 h-4 text-[#82908d]" /><input value={settings.public_email || ''} onChange={(e) => setSettings({ ...settings, public_email: e.target.value })} className={inputCls + ' pl-9'} placeholder="p.sh. info@mjeshtri.al" /></div>
+                </div>
+                <div>
+                  <label className="text-sm font-semibold block mb-1 text-[#17201e]">Rrotullimi i profileve (në orë)</label>
+                  <input type="number" min="1" max="168" value={settings.rotation_hours ?? 6} onChange={(e) => setSettings({ ...settings, rotation_hours: e.target.value })} className={inputCls} />
+                  <p className="text-xs text-[#687572] mt-1">Profilet që shfaqen të parat te faqja kryesore ndryshojnë çdo kaq orë, që të gjithë të kenë shfaqje të barabartë. P.sh. 6 = katër herë në ditë.</p>
                 </div>
                 <button type="submit" disabled={busy} className="w-full h-12 bg-[#0b3b34] hover:bg-[#14584d] text-white font-bold rounded-2xl flex items-center justify-center gap-2 disabled:opacity-60"><Save className="w-4 h-4" /> Ruaj cilësimet</button>
               </form>

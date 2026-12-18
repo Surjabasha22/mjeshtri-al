@@ -11,6 +11,7 @@ export default async function handler(req, res) {
       .from('professionals')
       .select('id, created_at')
       .eq('approved', true)
+      .eq('is_demo', false)
       .order('created_at', { ascending: false })
       .limit(5000);
     if (error) throw error;

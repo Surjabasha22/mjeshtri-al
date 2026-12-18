@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { MapPin, Phone, Mail, Briefcase, Clock, ArrowLeft } from 'lucide-react';
 import { fetchProfessional } from '../lib/api';
 import { professionLabel, initials, whatsappLink } from '../components/ProfessionalCard';
+import SocialLinks from '../components/SocialLinks';
 import PhotoViewer from '../components/PhotoViewer';
 
 function setMeta(name, content, attr = 'name') {
@@ -45,7 +46,7 @@ export default function ProfessionalPage() {
     const url = `${window.location.origin}/mjeshtri/${pro.id}`;
     document.title = title;
     setMeta('description', desc);
-    setMeta('robots', 'index, follow');
+    setMeta('robots', pro.is_demo ? 'noindex' : 'index, follow');
     setMeta('og:title', title, 'property');
     setMeta('og:description', desc, 'property');
     setMeta('og:url', url, 'property');
@@ -65,6 +66,7 @@ export default function ProfessionalPage() {
       image: pro.profile_photo_url || undefined,
       telephone: pro.phone || undefined,
       url,
+      sameAs: [pro.facebook_url, pro.instagram_url, pro.google_maps_url].filter(Boolean),
       address: { '@type': 'PostalAddress', addressLocality: pro.city_name, addressRegion: pro.county || undefined, addressCountry: 'AL' },
       makesOffer: { '@type': 'Offer', itemOffered: { '@type': 'Service', name: job } },
     });
@@ -138,6 +140,8 @@ export default function ProfessionalPage() {
         </div>
       )}
 
+      {pro.is_demo && <div className="mb-4 rounded-2xl bg-[#fff8f2] border border-[#ffe0c2] text-[#9a4a00] text-sm p-3">Ky është një profil demonstrues, vetëm si shembull se si duket një profil.</div>}
+      <SocialLinks pro={pro} className="mb-4" />
       <div className="flex flex-wrap gap-3">
         {wa && <a href={wa} target="_blank" rel="noreferrer" className="w-full py-3.5 bg-[#25D366] text-white font-bold text-center rounded-2xl">WhatsApp</a>}
         {pro.phone && <a href={`tel:${pro.phone}`} className="flex-1 py-3.5 bg-[#0b3b34] text-white font-bold text-center rounded-2xl flex items-center justify-center gap-2"><Phone className="w-4 h-4" /> Telefono</a>}

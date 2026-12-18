@@ -1,5 +1,45 @@
 import supabase from './db-client.js';
+import { createHash } from 'node:crypto';
 import { corsHeaders, handleOptions } from './admin-auth.js';
+
+const COLS = 'id, first_name, last_name, phone, email, category_name, custom_profession, city_name, county, description, experience, profile_photo_url, work_photos, facebook_url, instagram_url, google_maps_url, is_demo, created_at';
+
+// Sa orë zgjat një "radhë" e profileve (merret nga cilësimet e adminit, e ruajtur 60 sekonda).
+let rotCache = { v: 6, t: 0 };
+async function getRotationHours() {
+  if (Date.now() - rotCache.t < 60000) return rotCache.v;
+  const { data } = await supabase.from('site_settings').select('rotation_hours').eq('id', 1).maybeSingle();
+  rotCache = { v: Math.min(Math.max(Number(data?.rotation_hours) || 6, 1), 168), t: Date.now() };
+  return rotCache.v;
+}
+const rank = (id, seed) => parseInt(createHash('md5').update(`${id}:${seed}`).digest('hex').slice(0, 8), 16);
+
+// Pastron dhe kontrollon lidhjet sociale; kthen null nëse është bosh, ose 'INVALID'.
+function socialUrl(value, kind) {
+  let s = String(value ?? '').trim();
+  if (!s) return null;
+  if (s.length > 300) return 'INVALID';
+  if (kind === 'instagram' && /^@?[A-Za-z0-9._]{2,30}$/.test(s)) {
+    return `https://www.instagram.com/${s.replace(/^@/, '')}`;
+  }
+  if (!/^https?:\/\//i.test(s)) s = `https://${s}`;
+  let u;
+  try { u = new URL(s); } catch { return 'INVALID'; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return 'INVALID';
+  const host = u.hostname.toLowerCase().replace(/^(www|m|web|l)\./, '');
+  const is = (h) => host === h || host.endsWith(`.${h}`);
+  const path = u.pathname.toLowerCase();
+  let ok = false;
+  if (kind === 'facebook') ok = is('facebook.com') || is('fb.com') || is('fb.me');
+  else if (kind === 'instagram') ok = is('instagram.com') || is('instagr.am');
+  else if (kind === 'maps') {
+    ok = host === 'maps.google.com' || host === 'maps.app.goo.gl' || host === 'g.page' || host === 'share.google'
+      || ((host === 'google.com' || host === 'google.al' || host === 'goo.gl') && path.startsWith('/maps'));
+  }
+  if (!ok) return 'INVALID';
+  u.protocol = 'https:';
+  return u.toString();
+}
 
 export default async function handler(req, res) {
   corsHeaders(res);
@@ -12,15 +52,16 @@ export default async function handler(req, res) {
         if (!/^[0-9a-f-]{36}$/i.test(String(id))) return res.status(404).json({ error: 'Profili nuk u gjet' });
         const { data: one, error: oneErr } = await supabase
           .from('professionals')
-          .select('id, first_name, last_name, phone, email, category_name, custom_profession, city_name, county, description, experience, profile_photo_url, work_photos, created_at')
+          .select(COLS)
           .eq('id', id).eq('approved', true).maybeSingle();
         if (oneErr) throw oneErr;
         if (!one) return res.status(404).json({ error: 'Profili nuk u gjet' });
         return res.status(200).json(one);
       }
+      // 1) Marrim vetëm ID-të e profileve që përputhen me filtrat.
       let q = supabase
         .from('professionals')
-        .select('id, first_name, last_name, phone, email, category_name, custom_profession, city_name, county, description, experience, profile_photo_url, work_photos, created_at')
+        .select('id, created_at')
         .eq('approved', true);
 
       if (category) {
@@ -43,11 +84,29 @@ export default async function handler(req, res) {
 
       const pageSize = Math.min(Math.max(parseInt(req.query.limit, 10) || 12, 1), 48);
       const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
-      // Kërkojmë një më shumë se madhësia e faqes, që klienti të dijë nëse ka edhe.
-      q = q.order('created_at', { ascending: false }).range(offset, offset + pageSize);
-      const { data, error } = await q;
+
+      const { data: rows, error: listErr } = await q.order('created_at', { ascending: false }).limit(5000);
+      if (listErr) throw listErr;
+      let ordered = (rows || []).map((r) => r.id);
+
+      // 2) Pa kërkim me tekst: radhitja rrotullohet çdo X orë, që të gjithë profilet të shfaqen herë pas here.
+      //    Brenda së njëjtës periudhë radhitja është e qëndrueshme (faqet "Shfaq më shumë" nuk ngatërrohen).
+      if (!search) {
+        const hours = await getRotationHours();
+        const seed = Math.floor(Date.now() / (hours * 3600 * 1000));
+        ordered = ordered
+          .map((id) => [rank(id, seed), id])
+          .sort((x, y) => x[0] - y[0])
+          .map((x) => x[1]);
+      }
+
+      // 3) Marrim të dhënat e plota vetëm për faqen e kërkuar (një më shumë, që klienti të dijë nëse ka edhe).
+      const pageIds = ordered.slice(offset, offset + pageSize + 1);
+      if (!pageIds.length) return res.status(200).json([]);
+      const { data: full, error } = await supabase.from('professionals').select(COLS).in('id', pageIds);
       if (error) throw error;
-      return res.status(200).json(data);
+      const byId = new Map((full || []).map((r) => [r.id, r]));
+      return res.status(200).json(pageIds.map((i) => byId.get(i)).filter(Boolean));
     }
 
     if (req.method === 'POST') {
@@ -98,6 +157,13 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'Emaili nuk është i vlefshëm' });
       }
 
+      const fb = socialUrl(b.facebook_url, 'facebook');
+      const ig = socialUrl(b.instagram_url, 'instagram');
+      const gm = socialUrl(b.google_maps_url, 'maps');
+      if (fb === 'INVALID') return res.status(400).json({ error: 'Lidhja e Facebook nuk është e vlefshme (përdor lidhjen e faqes ose profilit tënd).' });
+      if (ig === 'INVALID') return res.status(400).json({ error: 'Lidhja e Instagram nuk është e vlefshme (shkruaj @emriyt ose lidhjen e profilit).' });
+      if (gm === 'INVALID') return res.status(400).json({ error: 'Lidhja e Google Maps nuk është e vlefshme (kopjo lidhjen nga Google Maps).' });
+
       // Lejo vetëm foto të ngarkuara te bucket-i ynë.
       const okBase = `${(process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\/$/, '')}/storage/v1/object/public/mjeshtri/`;
       const okUrl = (u) => typeof u === 'string' && u.startsWith(okBase);
@@ -124,6 +190,9 @@ export default async function handler(req, res) {
         experience: Math.min(Math.max(Number(b.experience) || 0, 0), 70),
         profile_photo_url: profilePhoto,
         work_photos: workPhotos,
+        facebook_url: fb,
+        instagram_url: ig,
+        google_maps_url: gm,
         approved: false,
       };
 

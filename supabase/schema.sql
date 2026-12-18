@@ -101,3 +101,12 @@ on conflict (name, county) do nothing;
 update public.site_settings
    set admin_email = 'surjabasha43@gmail.com'
  where id = 1;
+
+-- 9) SHTESA (lidhje sociale, profile demonstruese, rrotullim) ---------------
+alter table public.professionals
+  add column if not exists facebook_url    text,
+  add column if not exists instagram_url   text,
+  add column if not exists google_maps_url text,
+  add column if not exists is_demo         boolean not null default false;
+alter table public.site_settings
+  add column if not exists rotation_hours int not null default 6;

@@ -127,11 +127,11 @@ export async function adminDeleteCity(token, id) {
   }));
 }
 
-export async function adminUpdateSettings(token, public_phone, public_email) {
+export async function adminUpdateSettings(token, public_phone, public_email, rotation_hours) {
   return j(await fetch(`${API}/settings`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ public_phone, public_email }),
+    body: JSON.stringify({ public_phone, public_email, rotation_hours }),
   }));
 }
 

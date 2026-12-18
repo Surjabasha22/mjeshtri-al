@@ -9,25 +9,27 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const { data } = await supabase
         .from('site_settings')
-        .select('public_phone, public_email')
+        .select('public_phone, public_email, rotation_hours')
         .limit(1)
         .single();
-      return res.status(200).json(data || { public_phone: '', public_email: '' });
+      return res.status(200).json(data || { public_phone: '', public_email: '', rotation_hours: 6 });
     }
 
     if (req.method === 'PUT') {
       const admin = await requireAdmin(req);
       if (!admin.ok) return res.status(admin.status).json({ error: admin.error });
-      const { public_phone, public_email } = req.body || {};
+      const { public_phone, public_email, rotation_hours } = req.body || {};
+      const hours = Math.min(Math.max(parseInt(rotation_hours, 10) || 6, 1), 168);
       const { data, error } = await supabase
         .from('site_settings')
         .update({
           public_phone: public_phone || '',
           public_email: public_email || '',
+          rotation_hours: hours,
           updated_at: new Date().toISOString(),
         })
         .eq('id', 1)
-        .select('public_phone, public_email')
+        .select('public_phone, public_email, rotation_hours')
         .single();
       if (error) throw error;
       return res.status(200).json(data);
