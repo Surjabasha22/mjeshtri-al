@@ -6,7 +6,7 @@ export function professionLabel(pro) {
 }
 
 // Ndërton lidhjen e WhatsApp nga numri i telefonit (shqiptar ose me kod ndërkombëtar).
-export function whatsappLink(phone, name = '') {
+export function whatsappLink(phone, name = '', customText = '') {
   let d = String(phone || '').replace(/[^\d+]/g, '');
   if (!d) return null;
   if (d.startsWith('+')) d = d.slice(1);
@@ -14,7 +14,7 @@ export function whatsappLink(phone, name = '') {
   else if (d.startsWith('0')) d = '355' + d.slice(1);
   else if (!d.startsWith('355') && d.length <= 9) d = '355' + d;
   if (d.length < 9 || d.length > 15) return null;
-  const text = encodeURIComponent(`Përshëndetje${name ? ' ' + name : ''}, ju gjeta te Mjeshtri.al dhe do të kisha nevojë për shërbimin tuaj.`);
+  const text = encodeURIComponent(customText || `Përshëndetje${name ? ' ' + name : ''}, ju gjeta te Mjeshtri.al dhe do të kisha nevojë për shërbimin tuaj.`);
   return `https://wa.me/${d}?text=${text}`;
 }
 

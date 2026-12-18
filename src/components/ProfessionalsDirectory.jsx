@@ -6,7 +6,7 @@ import { Search, X, Loader2, SearchX } from 'lucide-react';
 
 const PAGE = 12;
 
-export default function ProfessionalsDirectory({ externalSearch = '', externalCategory = '' }) {
+export default function ProfessionalsDirectory({ externalSearch = '', externalCategory = '', nonce = 0, resetKey = 0 }) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
   const [county, setCounty] = useState('');
@@ -27,8 +27,17 @@ export default function ProfessionalsDirectory({ externalSearch = '', externalCa
     }).catch(() => {});
   }, []);
 
-  useEffect(() => { if (externalSearch) setSearch(externalSearch); }, [externalSearch]);
-  useEffect(() => { setCategory(externalCategory); }, [externalCategory]);
+  // Kërkim ose kategori e re nga lart (faqja kryesore).
+  useEffect(() => {
+    if (nonce === 0) return;
+    setSearch(externalSearch);
+    setCategory(externalCategory);
+  }, [nonce]);
+  // Klikim te logoja: pastro gjithçka.
+  useEffect(() => {
+    if (resetKey === 0) return;
+    setSearch(''); setCategory(''); setCounty(''); setCity('');
+  }, [resetKey]);
 
   const counties = [...new Set(cities.map((c) => c.county).filter(Boolean))].sort();
   const cityOptions = county ? cities.filter((c) => c.county === county) : cities;

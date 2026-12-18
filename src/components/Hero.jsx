@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Search, ArrowRight, BadgeCheck } from 'lucide-react';
 
-export default function Hero({ onSearch }) {
+export default function Hero({ onSearch, resetKey = 0 }) {
   const [q, setQ] = useState('');
-  const submit = (e) => { e.preventDefault(); onSearch(q); };
+  useEffect(() => { setQ(''); }, [resetKey]);
+  // Pas kërkimit fusha boshatiset, që të shkruash menjëherë një kërkim të ri pa fshirë.
+  const submit = (e) => { e.preventDefault(); if (!q.trim()) return; onSearch(q.trim()); setQ(''); };
   const quick = ['Elektricist', 'Hidraulik', 'IT', 'Marangoz'];
   return (
     <section className="bg-[#fbfdfc] pt-10 pb-16 md:pt-24 md:pb-24">
@@ -32,7 +34,7 @@ export default function Hero({ onSearch }) {
             <div className="mt-5 flex flex-wrap gap-2 text-sm items-center">
               <span className="text-[#687572]">Popullore:</span>
               {quick.map((t) => (
-                <button key={t} onClick={() => { setQ(t); onSearch(t); }} className="px-4 py-1 text-sm font-medium border border-[#dfe7e4] hover:bg-white hover:border-[#ff7a1a] rounded-2xl transition-colors">{t}</button>
+                <button key={t} onClick={() => { onSearch(t); setQ(''); }} className="px-4 py-1 text-sm font-medium border border-[#dfe7e4] hover:bg-white hover:border-[#ff7a1a] rounded-2xl transition-colors">{t}</button>
               ))}
             </div>
           </div>

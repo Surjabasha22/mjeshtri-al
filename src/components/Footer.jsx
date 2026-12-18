@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Hammer, Phone, Mail } from 'lucide-react';
+import { Hammer, Phone, Mail, MessageCircle } from 'lucide-react';
 import { fetchSettings } from '../lib/api';
+import { whatsappLink } from './ProfessionalCard';
 
 export default function Footer() {
   const [s, setS] = useState({ public_phone: '', public_email: '' });
   useEffect(() => { fetchSettings().then(setS).catch(() => {}); }, []);
+  const wa = whatsappLink(s.public_phone, '', 'Përshëndetje, kam një pyetje për Mjeshtri.al.');
   return (
     <footer className="bg-[#0b3b34] text-white/70">
       <div className="max-w-screen-xl mx-auto px-6 py-12 text-sm">
@@ -28,6 +30,9 @@ export default function Footer() {
             <div>
               <div className="font-semibold text-white mb-3">Kontakt</div>
               <div className="space-y-1.5">
+                {wa && (
+                  <div><a href={wa} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-[#25D366] font-semibold hover:text-white"><MessageCircle className="w-3.5 h-3.5" /> Na shkruaj në WhatsApp</a></div>
+                )}
                 {s.public_phone ? (
                   <div><a href={`tel:${s.public_phone}`} className="hover:text-white flex items-center gap-1.5"><Phone className="w-3.5 h-3.5" /> {s.public_phone}</a></div>
                 ) : (

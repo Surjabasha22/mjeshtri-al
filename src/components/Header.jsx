@@ -1,9 +1,20 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Hammer, Shield, UserPlus, Menu, X } from 'lucide-react';
 
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  // Klikimi te logoja ose emri: kthen faqen kryesore në gjendjen fillestare (pa kërkime e filtra).
+  const goHome = (e) => {
+    setOpen(false);
+    if (pathname === '/') {
+      e.preventDefault();
+      navigate('/', { replace: true, state: { reset: Date.now() } });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
   const links = [
     { label: 'Kategoritë', href: '/#kategorite' },
     { label: 'Profesionistët', href: '/#profesionistet' },
@@ -12,7 +23,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 bg-white/95 border-b border-[#dfe7e4] backdrop-blur-lg">
       <div className="max-w-screen-xl mx-auto px-[12px] min-[380px]:px-[16px] md:px-6 h-[64px] md:h-20 flex items-center justify-between gap-[8px] md:gap-2">
-        <Link to="/" className="flex items-center gap-x-2 md:gap-x-3 min-w-0 shrink">
+        <Link to="/" onClick={goHome} className="flex items-center gap-x-2 md:gap-x-3 min-w-0 shrink">
           <div className="w-[32px] h-[32px] min-[380px]:w-[36px] min-[380px]:h-[36px] md:w-11 md:h-11 flex-shrink-0 bg-[#0b3b34] rounded-xl md:rounded-2xl flex items-center justify-center text-white">
             <Hammer className="w-[18px] h-[18px] md:w-6 md:h-6" />
           </div>
