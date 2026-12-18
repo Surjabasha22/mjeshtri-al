@@ -29,7 +29,7 @@ export default function ProfessionalCard({ pro, onView }) {
     <div className="bg-white border border-[#dfe7e4] rounded-3xl overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col">
       <div className="p-5 flex gap-4">
         {pro.profile_photo_url ? (
-          <img src={pro.profile_photo_url} className="w-16 h-16 object-cover rounded-2xl flex-shrink-0" alt={pro.first_name} />
+          <img src={pro.profile_photo_url} loading="lazy" className="w-16 h-16 object-cover rounded-2xl flex-shrink-0" alt={pro.first_name} />
         ) : (
           <div className="w-16 h-16 rounded-2xl flex-shrink-0 bg-[#0b3b34] text-white flex items-center justify-center font-bold text-lg">{init}</div>
         )}

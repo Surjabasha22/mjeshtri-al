@@ -41,7 +41,10 @@ export default async function handler(req, res) {
         );
       }
 
-      q = q.order('created_at', { ascending: false });
+      const pageSize = Math.min(Math.max(parseInt(req.query.limit, 10) || 12, 1), 48);
+      const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
+      // Kërkojmë një më shumë se madhësia e faqes, që klienti të dijë nëse ka edhe.
+      q = q.order('created_at', { ascending: false }).range(offset, offset + pageSize);
       const { data, error } = await q;
       if (error) throw error;
       return res.status(200).json(data);

@@ -4,6 +4,8 @@ import ProfessionalCard from './ProfessionalCard';
 import ProfessionalModal from './ProfessionalModal';
 import { Search, X, Loader2, SearchX } from 'lucide-react';
 
+const PAGE = 12;
+
 export default function ProfessionalsDirectory({ externalSearch = '', externalCategory = '' }) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
@@ -13,6 +15,8 @@ export default function ProfessionalsDirectory({ externalSearch = '', externalCa
   const [categories, setCategories] = useState([]);
   const [pros, setPros] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
   const [selected, setSelected] = useState(null);
 
@@ -33,8 +37,10 @@ export default function ProfessionalsDirectory({ externalSearch = '', externalCa
     setLoading(true);
     setError('');
     try {
-      const data = await fetchProfessionals({ search, category, county, city });
-      setPros(Array.isArray(data) ? data : []);
+      const data = await fetchProfessionals({ search, category, county, city, limit: PAGE });
+      const list = Array.isArray(data) ? data : [];
+      setHasMore(list.length > PAGE);
+      setPros(list.slice(0, PAGE));
     } catch (e) {
       setError('Gabim gjatë ngarkimit të të dhënave.');
       setPros([]);
@@ -47,6 +53,20 @@ export default function ProfessionalsDirectory({ externalSearch = '', externalCa
     const t = setTimeout(load, 250);
     return () => clearTimeout(t);
   }, [load]);
+
+  const loadMore = async () => {
+    setLoadingMore(true);
+    try {
+      const data = await fetchProfessionals({ search, category, county, city, limit: PAGE, offset: pros.length });
+      const list = Array.isArray(data) ? data : [];
+      setHasMore(list.length > PAGE);
+      setPros((prev) => [...prev, ...list.slice(0, PAGE)]);
+    } catch (e) {
+      setError('Gabim gjatë ngarkimit të të dhënave.');
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const clearFilters = () => { setSearch(''); setCategory(''); setCounty(''); setCity(''); };
   const activeFilters = [search, category, county, city].filter(Boolean).length;
@@ -114,10 +134,17 @@ export default function ProfessionalsDirectory({ externalSearch = '', externalCa
               </div>
             ) : (
               <>
-                <div className="text-sm text-[#687572] mb-4">{pros.length} profesionist{pros.length === 1 ? '' : 'ë'} të gjetur</div>
+                <div className="text-sm text-[#687572] mb-4">{hasMore ? `Po shfaqen ${pros.length} profesionistët më të rinj` : `${pros.length} profesionist${pros.length === 1 ? '' : 'ë'} të gjetur`}</div>
                 <div className="grid sm:grid-cols-2 gap-5">
                   {pros.map((p) => (<ProfessionalCard key={p.id} pro={p} onView={setSelected} />))}
                 </div>
+                {hasMore && (
+                  <div className="text-center mt-8">
+                    <button onClick={loadMore} disabled={loadingMore} className="px-8 py-3.5 bg-[#0b3b34] hover:bg-[#14584d] disabled:opacity-60 text-white font-bold rounded-2xl transition-colors">
+                      {loadingMore ? 'Duke ngarkuar…' : 'Shfaq më shumë'}
+                    </button>
+                  </div>
+                )}
               </>
             )}
           </div>

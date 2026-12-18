@@ -28,6 +28,8 @@ export async function fetchProfessionals(params = {}) {
   if (params.city) qs.set('city', params.city);
   if (params.county) qs.set('county', params.county);
   if (params.search) qs.set('search', params.search);
+  if (params.limit) qs.set('limit', params.limit);
+  if (params.offset) qs.set('offset', params.offset);
   const r = await fetch(`${API}/professionals?${qs.toString()}`);
   return j(r);
 }
