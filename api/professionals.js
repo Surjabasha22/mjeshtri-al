@@ -7,7 +7,17 @@ export default async function handler(req, res) {
 
   try {
     if (req.method === 'GET') {
-      const { category, city, county, search } = req.query;
+      const { category, city, county, search, id } = req.query;
+      if (id) {
+        if (!/^[0-9a-f-]{36}$/i.test(String(id))) return res.status(404).json({ error: 'Profili nuk u gjet' });
+        const { data: one, error: oneErr } = await supabase
+          .from('professionals')
+          .select('id, first_name, last_name, phone, email, category_name, custom_profession, city_name, county, description, experience, profile_photo_url, work_photos, created_at')
+          .eq('id', id).eq('approved', true).maybeSingle();
+        if (oneErr) throw oneErr;
+        if (!one) return res.status(404).json({ error: 'Profili nuk u gjet' });
+        return res.status(200).json(one);
+      }
       let q = supabase
         .from('professionals')
         .select('id, first_name, last_name, phone, email, category_name, custom_profession, city_name, county, description, experience, profile_photo_url, work_photos, created_at')

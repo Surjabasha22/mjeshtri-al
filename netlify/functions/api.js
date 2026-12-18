@@ -9,6 +9,7 @@ import uploadHandler from '../../api/upload.js';
 import settingsHandler from '../../api/settings.js';
 import statsHandler from '../../api/stats.js';
 import accountHandler from '../../api/account.js';
+import sitemapHandler from '../../api/sitemap.js';
 
 const handlers = {
   categories: categoriesHandler,
@@ -19,6 +20,7 @@ const handlers = {
   settings: settingsHandler,
   stats: statsHandler,
   account: accountHandler,
+  sitemap: sitemapHandler,
 };
 
 export default async (request, context) => {
@@ -27,7 +29,7 @@ export default async (request, context) => {
   // prandaj emrin e rrugës e marrim nga pathname kur ?path= mungon.
   const pathParam = url.searchParams.get('path')
     || url.pathname.replace(/^\/(?:\.netlify\/functions\/)?api\/?/, '');
-  const name = pathParam.split('/')[0];
+  const name = pathParam.split('/')[0].replace(/\.xml$/, '');
   const handler = handlers[name];
 
   if (!handler) {
@@ -63,6 +65,7 @@ export default async (request, context) => {
     setHeader: (k, v) => { resHeaders[String(k).toLowerCase()] = v; return res; },
     status: (c) => { statusCode = c; return res; },
     json: (d) => { responseBody = JSON.stringify(d); resHeaders['content-type'] = 'application/json'; return res; },
+    send: (d) => { responseBody = d; return res; },
     end: () => { return res; },
   };
 

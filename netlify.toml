@@ -8,6 +8,12 @@
 # Route every /api/* request to the Netlify Function adapter.
 # :splat carries the route name (e.g. "professionals"); original query params are preserved.
 [[redirects]]
+  from = "/sitemap.xml"
+  to = "/.netlify/functions/api?path=sitemap"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/api/*"
   to = "/.netlify/functions/api?path=:splat"
   status = 200

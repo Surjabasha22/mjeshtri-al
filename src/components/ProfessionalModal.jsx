@@ -63,6 +63,7 @@ export default function ProfessionalModal({ pro, onClose }) {
             </div>
           )}
 
+          <a href={`/mjeshtri/${pro.id}`} className="block text-center text-sm text-[#0b3b34] font-semibold underline mb-3">Hap faqen e plotë të profilit</a>
           <div className="flex gap-3">
             {pro.phone && (
               <a href={`tel:${pro.phone}`} className="flex-1 py-3.5 bg-[#0b3b34] text-white font-bold text-center rounded-2xl hover:bg-[#14584d] transition-colors flex items-center justify-center gap-2"><Phone className="w-4 h-4" /> Telefono</a>

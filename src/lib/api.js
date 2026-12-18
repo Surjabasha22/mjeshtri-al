@@ -32,6 +32,10 @@ export async function fetchProfessionals(params = {}) {
   return j(r);
 }
 
+export async function fetchProfessional(id) {
+  return j(await fetch(`${API}/professionals?id=${encodeURIComponent(id)}`));
+}
+
 export async function registerProfessional(payload) {
   return j(await fetch(`${API}/professionals`, {
     method: 'POST',

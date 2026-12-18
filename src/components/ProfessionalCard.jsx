@@ -21,7 +21,7 @@ export default function ProfessionalCard({ pro, onView }) {
           <div className="w-16 h-16 rounded-2xl flex-shrink-0 bg-[#0b3b34] text-white flex items-center justify-center font-bold text-lg">{init}</div>
         )}
         <div className="flex-1 min-w-0">
-          <div className="font-bold text-[#17201e] truncate">{pro.first_name} {pro.last_name}</div>
+          <a href={`/mjeshtri/${pro.id}`} onClick={(e) => { e.preventDefault(); onView(pro); }} className="block font-bold text-[#17201e] truncate">{pro.first_name} {pro.last_name}</a>
           <div className="text-sm text-[#ff7a1a] font-semibold truncate">{displayCat}</div>
           <div className="mt-2 flex items-center gap-1 text-sm text-[#687572]">
             <MapPin className="w-3.5 h-3.5 flex-shrink-0" /> <span className="truncate">{pro.city_name}{pro.county ? `, ${pro.county}` : ''}</span>

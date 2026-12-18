@@ -5,6 +5,7 @@ import Footer from './components/Footer';
 import Home from './pages/Home';
 import Register from './pages/Register';
 import Admin from './pages/Admin';
+import ProfessionalPage from './pages/ProfessionalPage';
 
 export default function App() {
   return (
@@ -14,6 +15,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<><Header /><main className="flex-1"><Home /></main><Footer /></>} />
             <Route path="/regjistrohu" element={<><Header /><main className="flex-1"><Register /></main><Footer /></>} />
+            <Route path="/mjeshtri/:id" element={<><Header /><main className="flex-1"><ProfessionalPage /></main><Footer /></>} />
             <Route path="/admin" element={<Admin />} />
             <Route path="*" element={<><Header /><main className="flex-1"><Home /></main><Footer /></>} />
           </Routes>
