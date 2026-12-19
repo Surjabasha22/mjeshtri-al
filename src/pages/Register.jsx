@@ -19,6 +19,7 @@ export default function Register() {
   const [profilePhoto, setProfilePhoto] = useState(null);
   const [workPhotos, setWorkPhotos] = useState([]);
   const [submitting, setSubmitting] = useState(false);
+  const [consent, setConsent] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [loadingOpts, setLoadingOpts] = useState(true);
@@ -78,7 +79,8 @@ export default function Register() {
 
   const submit = async (e) => {
     e.preventDefault();
-    const v = validate();
+    let v = validate();
+    if (!v && !consent) v = 'Duhet të pranosh që të dhënat e tua të shfaqen publikisht për të vazhduar.';
     if (v) { setError(v); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     setSubmitting(true);
     setError('');
@@ -92,6 +94,7 @@ export default function Register() {
         experience: form.experience, description: form.description,
         facebook_url: form.facebook_url, instagram_url: form.instagram_url, google_maps_url: form.google_maps_url,
         profile_photo_url: profilePhoto, work_photos: workPhotos,
+        consent: true,
       });
       setSuccess(true);
     } catch (err) {
@@ -214,6 +217,11 @@ export default function Register() {
           <ImageUpload maxSide={600} quality={0.8} label="Foto e profilit" value={profilePhoto} onChange={setProfilePhoto} hint="Një foto e qartë e juaj ose e logos suaj." />
 
           <ImageUpload multiple max={6} maxSide={1200} quality={0.78} label="Foto të punimeve" value={workPhotos} onChange={setWorkPhotos} hint="Shtoni deri në 6 foto të punimeve tuaja për të tërhequr klientë." />
+
+          <label className="flex items-start gap-3 text-sm text-[#17201e] bg-[#f5f8f7] rounded-2xl p-4 cursor-pointer">
+            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="w-5 h-5 mt-0.5 shrink-0 accent-[#0b3b34]" />
+            <span>Pranoj që emri, telefoni dhe të dhënat e tjera që plotësoj të shfaqen <b>publikisht</b> te Mjeshtri.al dhe që klientët mund të më kontaktojnë. Mund të kërkoj heqjen e profilit në çdo kohë.</span>
+          </label>
 
           <button type="submit" disabled={submitting} className="w-full h-14 bg-[#ff7a1a] hover:bg-[#df5e00] text-white font-bold rounded-2xl flex items-center justify-center gap-2 disabled:opacity-60 transition-colors">
             {submitting ? <><Loader2 className="w-5 h-5 animate-spin" /> Duke dërguar...</> : 'Dërgo regjistrimin'}

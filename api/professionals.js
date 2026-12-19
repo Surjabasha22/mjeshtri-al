@@ -2,6 +2,7 @@ import supabase from './db-client.js';
 import { createHash } from 'node:crypto';
 import { corsHeaders, handleOptions } from './admin-auth.js';
 import { socialUrl } from './validators.js';
+import { notifyNewRegistration } from './notify.js';
 
 const COLS = 'id, first_name, last_name, phone, email, category_name, custom_profession, city_name, county, description, experience, profile_photo_url, work_photos, facebook_url, instagram_url, google_maps_url, is_demo, created_at';
 
@@ -85,6 +86,9 @@ export default async function handler(req, res) {
 
     if (req.method === 'POST') {
       const b = req.body || {};
+      if (b.consent !== true) {
+        return res.status(400).json({ error: 'Duhet të pranosh që të dhënat e tua të shfaqen publikisht.' });
+      }
       if (!b.first_name || !b.last_name || !b.phone) {
         return res.status(400).json({ error: 'Plotëso fushat e detyrueshme' });
       }
@@ -167,6 +171,7 @@ export default async function handler(req, res) {
         facebook_url: fb,
         instagram_url: ig,
         google_maps_url: gm,
+        consented_at: new Date().toISOString(),
         approved: false,
       };
 
@@ -176,6 +181,8 @@ export default async function handler(req, res) {
         .select()
         .single();
       if (error) throw error;
+      const host = req.headers['x-forwarded-host'] || req.headers.host || 'mjeshtri-al.netlify.app';
+      await notifyNewRegistration(prof, (process.env.SITE_URL || `https://${host}`).replace(/\/$/, ''));
       return res.status(201).json({ ok: true, id: data.id });
     }
 

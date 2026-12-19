@@ -110,3 +110,6 @@ alter table public.professionals
   add column if not exists is_demo         boolean not null default false;
 alter table public.site_settings
   add column if not exists rotation_hours int not null default 6;
+
+-- 10) Pëlqimi i regjistrimit
+alter table public.professionals add column if not exists consented_at timestamptz;
