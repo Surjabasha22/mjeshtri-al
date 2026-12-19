@@ -10,6 +10,7 @@ import settingsHandler from '../../api/settings.js';
 import statsHandler from '../../api/stats.js';
 import accountHandler from '../../api/account.js';
 import sitemapHandler from '../../api/sitemap.js';
+import pushHandler from '../../api/push.js';
 
 const handlers = {
   categories: categoriesHandler,
@@ -21,6 +22,7 @@ const handlers = {
   stats: statsHandler,
   account: accountHandler,
   sitemap: sitemapHandler,
+  push: pushHandler,
 };
 
 export default async (request, context) => {

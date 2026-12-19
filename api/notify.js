@@ -1,11 +1,12 @@
 // Njoftim me email (Resend) kur dikush regjistrohet. Nëse çelësat mungojnë, nuk bën asgjë.
 // Mjedisi në Netlify: RESEND_API_KEY (e detyrueshme), NOTIFY_EMAIL (opsionale; përndryshe emaili i adminit),
 // NOTIFY_FROM (opsionale; përndryshe onboarding@resend.dev, që dërgon vetëm te emaili i llogarisë Resend).
+import * as webpush from 'web-push';
 import supabase from './db-client.js';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-export async function notifyNewRegistration(prof, origin) {
+async function sendEmail(prof, origin) {
   try {
     const key = process.env.RESEND_API_KEY;
     if (!key) return;
@@ -41,4 +42,42 @@ export async function notifyNewRegistration(prof, origin) {
   } catch (err) {
     console.error('notify error:', err?.message || err);
   }
+}
+
+// Njoftim push te pajisjet e adminit që e kanë aktivizuar (telefon/kompjuter).
+export async function pushTo(subs, payload) {
+  const pub = process.env.VAPID_PUBLIC_KEY;
+  const priv = process.env.VAPID_PRIVATE_KEY;
+  if (!pub || !priv || !subs?.length) return { sent: 0, removed: 0 };
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'mailto:admin@mjeshtri.al', pub, priv);
+  const body = JSON.stringify(payload);
+  let sent = 0;
+  const dead = [];
+  await Promise.all(subs.map(async (s) => {
+    try {
+      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, body, { TTL: 86400, timeout: 4000 });
+      sent += 1;
+    } catch (err) {
+      // 404/410: pajisja nuk është më e regjistruar — e heqim.
+      if (err?.statusCode === 404 || err?.statusCode === 410) dead.push(s.id);
+      else console.error('push error:', err?.statusCode || err?.message);
+    }
+  }));
+  if (dead.length) await supabase.from('push_subscriptions').delete().in('id', dead);
+  return { sent, removed: dead.length };
+}
+
+async function sendPush(prof) {
+  try {
+    const { data: subs } = await supabase.from('push_subscriptions').select('id, endpoint, p256dh, auth');
+    const name = `${prof.first_name} ${prof.last_name}`.trim();
+    const job = prof.custom_profession || prof.category_name;
+    await pushTo(subs, { title: 'Regjistrim i ri', body: `${name} — ${job}, ${prof.city_name}`, url: '/admin' });
+  } catch (err) {
+    console.error('push notify error:', err?.message || err);
+  }
+}
+
+export async function notifyNewRegistration(prof, origin) {
+  await Promise.allSettled([sendEmail(prof, origin), sendPush(prof)]);
 }

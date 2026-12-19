@@ -113,3 +113,13 @@ alter table public.site_settings
 
 -- 10) Pëlqimi i regjistrimit
 alter table public.professionals add column if not exists consented_at timestamptz;
+
+-- 11) Njoftime push (pajisjet e adminit)
+create table if not exists public.push_subscriptions (
+  id         bigint generated always as identity primary key,
+  endpoint   text not null unique,
+  p256dh     text not null,
+  auth       text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.push_subscriptions enable row level security;

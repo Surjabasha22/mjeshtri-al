@@ -5,6 +5,7 @@ import {
 } from '../lib/api';
 import ProfessionalModal from './ProfessionalModal';
 import EditProfileModal from './EditProfileModal';
+import PushToggle from './PushToggle';
 import { professionLabel, initials } from './ProfessionalCard';
 import {
   Hammer, LogOut, Users, MapPin, Settings, Lock, Check, X, Trash2, Plus,
@@ -110,6 +111,7 @@ export default function AdminDashboard({ token, onLogout }) {
       </div>
 
       <div className="max-w-screen-xl mx-auto px-6 py-8">
+        <PushToggle token={token} />
         <div className="flex flex-wrap gap-2 mb-6">
           {tabs.map((t) => (
             <button key={t.id} onClick={() => { setTab(t.id); if (['pending', 'approved', 'all'].includes(t.id)) setProStatus(t.id); }} className={`flex items-center gap-x-2 px-4 py-2 rounded-2xl text-sm font-semibold transition-colors ${tab === t.id ? 'bg-[#0b3b34] text-white' : 'bg-white border border-[#dfe7e4] text-[#17201e] hover:bg-[#eef3f1]'}`}>

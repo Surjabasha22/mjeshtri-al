@@ -150,3 +150,30 @@ export async function adminUpdateAccount(token, payload) {
     body: JSON.stringify(payload),
   }));
 }
+
+
+// ---- Njoftime push (admin)
+export async function fetchPushKey() {
+  return j(await fetch(`${API}/push`));
+}
+export async function savePushSubscription(token, subscription) {
+  return j(await fetch(`${API}/push`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ subscription }),
+  }));
+}
+export async function deletePushSubscription(token, endpoint) {
+  return j(await fetch(`${API}/push`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ endpoint }),
+  }));
+}
+export async function sendTestPush(token) {
+  return j(await fetch(`${API}/push`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ test: true }),
+  }));
+}
