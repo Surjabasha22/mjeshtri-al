@@ -6,10 +6,11 @@ import {
 import ProfessionalModal from './ProfessionalModal';
 import EditProfileModal from './EditProfileModal';
 import PushToggle from './PushToggle';
+import StatsPanel from './StatsPanel';
 import { professionLabel, initials } from './ProfessionalCard';
 import {
   Hammer, LogOut, Users, MapPin, Settings, Lock, Check, X, Trash2, Plus,
-  Pencil, Loader2, CheckCircle, Clock, Eye, Save, AlertCircle, Phone, Mail, Building2,
+  Pencil, BarChart3, Loader2, CheckCircle, Clock, Eye, Save, AlertCircle, Phone, Mail, Building2,
 } from 'lucide-react';
 
 const inputCls = 'w-full border border-[#dfe7e4] rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff7a1a]/30';
@@ -91,6 +92,7 @@ export default function AdminDashboard({ token, onLogout }) {
     { id: 'pending', label: 'Në pritje', icon: Clock },
     { id: 'approved', label: 'Të miratuar', icon: CheckCircle },
     { id: 'all', label: 'Të gjithë', icon: Users },
+    { id: 'stats', label: 'Statistika', icon: BarChart3 },
     { id: 'cities', label: 'Qytetet', icon: MapPin },
     { id: 'settings', label: 'Cilësimet', icon: Settings },
     { id: 'account', label: 'Llogaria', icon: Lock },
@@ -167,6 +169,7 @@ export default function AdminDashboard({ token, onLogout }) {
           </div>
         )}
 
+        {tab === 'stats' && <StatsPanel token={token} />}
         {tab === 'cities' && (
           <div className="grid md:grid-cols-3 gap-6">
             <div className="md:col-span-1">
@@ -252,7 +255,7 @@ export default function AdminDashboard({ token, onLogout }) {
         )}
       </div>
 
-      {viewPro && <ProfessionalModal pro={viewPro} onClose={() => setViewPro(null)} />}
+      {viewPro && <ProfessionalModal pro={viewPro} onClose={() => setViewPro(null)} noTrack />}
       {editPro && <EditProfileModal pro={editPro} token={token} onClose={() => setEditPro(null)} onSaved={() => { setEditPro(null); flash('Profili u ruajt.'); loadPros(proStatus); }} />}
     </div>
   );

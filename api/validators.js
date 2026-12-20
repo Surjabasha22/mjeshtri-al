@@ -98,3 +98,21 @@ export function buildProfileUpdate({ fields: f, existing, category, city, photoB
   if (!Object.keys(u).length) return bad('Asnjë ndryshim për t\'u ruajtur');
   return { update: u };
 }
+
+export const TRACK_KINDS = ['phone', 'whatsapp', 'email', 'facebook', 'instagram', 'maps'];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Kontrollon trupin e një klikimi: { professional_id, kind }. Kthon { id, kind } ose null.
+export function validateTrack(body) {
+  const id = body && body.professional_id;
+  const kind = body && body.kind;
+  if (typeof id !== 'string' || !UUID.test(id)) return null;
+  if (!TRACK_KINDS.includes(kind)) return null;
+  return { id, kind };
+}
+
+// Muaji "YYYY-MM" (default: muaji aktual në orën e Tiranës).
+export function parseMonth(value) {
+  if (typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value)) return value;
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Tirane' }).slice(0, 7);
+}

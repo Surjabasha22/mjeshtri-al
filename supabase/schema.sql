@@ -123,3 +123,23 @@ create table if not exists public.push_subscriptions (
   created_at timestamptz not null default now()
 );
 alter table public.push_subscriptions enable row level security;
+
+-- 12) Matja e klikimeve te kontaktet (pa të dhëna personale)
+create table if not exists public.contact_clicks (
+  id              bigint generated always as identity primary key,
+  professional_id uuid not null references public.professionals(id) on delete cascade,
+  kind            text not null check (kind in ('phone','whatsapp','email','facebook','instagram','maps')),
+  created_at      timestamptz not null default now()
+);
+create index if not exists contact_clicks_pro_idx on public.contact_clicks (professional_id, created_at);
+create index if not exists contact_clicks_time_idx on public.contact_clicks (created_at);
+alter table public.contact_clicks enable row level security;
+create or replace function public.contact_stats(p_month date)
+returns table (professional_id uuid, kind text, n bigint)
+language sql stable set search_path = public as $$
+  select professional_id, kind, count(*) from public.contact_clicks
+  where created_at >= (p_month::timestamp at time zone 'Europe/Tirane')
+    and created_at <  ((p_month + interval '1 month')::timestamp at time zone 'Europe/Tirane')
+  group by professional_id, kind $$;
+revoke all on function public.contact_stats(date) from public, anon, authenticated;
+grant execute on function public.contact_stats(date) to service_role;

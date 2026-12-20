@@ -1,6 +1,6 @@
 import supabase from './db-client.js';
 import { corsHeaders, handleOptions, requireAdmin } from './admin-auth.js';
-import { buildProfileUpdate } from './validators.js';
+import { buildProfileUpdate, parseMonth, TRACK_KINDS } from './validators.js';
 
 export default async function handler(req, res) {
   corsHeaders(res);
@@ -10,6 +10,31 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const admin = await requireAdmin(req);
       if (!admin.ok) return res.status(admin.status).json({ error: admin.error });
+      // Statistika mujore e klikimeve te kontaktet.
+      if (req.query.stats !== undefined) {
+        const month = parseMonth(req.query.month);
+        const { data: agg, error: aggErr } = await supabase.rpc('contact_stats', { p_month: `${month}-01` });
+        if (aggErr) throw aggErr;
+        const ids = [...new Set((agg || []).map((r) => r.professional_id))];
+        let people = [];
+        if (ids.length) {
+          const { data: pp, error: ppErr } = await supabase.from('professionals')
+            .select('id, first_name, last_name, phone, category_name, custom_profession, city_name').in('id', ids);
+          if (ppErr) throw ppErr;
+          people = pp || [];
+        }
+        const totals = Object.fromEntries(TRACK_KINDS.map((k) => [k, 0]));
+        const byId = new Map(people.map((p) => [p.id, { ...p, counts: Object.fromEntries(TRACK_KINDS.map((k) => [k, 0])), total: 0 }]));
+        for (const r of agg || []) {
+          const row = byId.get(r.professional_id);
+          if (!row) continue;
+          const n = Number(r.n) || 0;
+          row.counts[r.kind] = n; row.total += n; totals[r.kind] += n;
+        }
+        const rows = [...byId.values()].sort((a, b) => b.total - a.total);
+        return res.status(200).json({ month, totals, total: rows.reduce((a, r) => a + r.total, 0), rows });
+      }
+
       const { status } = req.query;
       let q = supabase.from('professionals').select('*').order('created_at', { ascending: false });
       if (status === 'pending') q = q.eq('approved', false);

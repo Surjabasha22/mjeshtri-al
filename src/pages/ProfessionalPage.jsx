@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MapPin, Phone, Mail, Briefcase, Clock, ArrowLeft } from 'lucide-react';
-import { fetchProfessional } from '../lib/api';
+import { fetchProfessional, trackClick } from '../lib/api';
 import { professionLabel, initials, whatsappLink } from '../components/ProfessionalCard';
 import SocialLinks from '../components/SocialLinks';
 import PhotoViewer from '../components/PhotoViewer';
@@ -143,9 +143,9 @@ export default function ProfessionalPage() {
       {pro.is_demo && <div className="mb-4 rounded-2xl bg-[#fff8f2] border border-[#ffe0c2] text-[#9a4a00] text-sm p-3">Ky është një profil demonstrues, vetëm si shembull se si duket një profil.</div>}
       <SocialLinks pro={pro} className="mb-4" />
       <div className="flex flex-wrap gap-3">
-        {wa && <a href={wa} target="_blank" rel="noreferrer" className="w-full py-3.5 bg-[#25D366] text-white font-bold text-center rounded-2xl">WhatsApp</a>}
-        {pro.phone && <a href={`tel:${pro.phone}`} className="flex-1 py-3.5 bg-[#0b3b34] text-white font-bold text-center rounded-2xl flex items-center justify-center gap-2"><Phone className="w-4 h-4" /> Telefono</a>}
-        {pro.email && <a href={`mailto:${pro.email}`} className="flex-1 py-3.5 border border-[#dfe7e4] font-bold text-center rounded-2xl flex items-center justify-center gap-2 text-[#17201e]"><Mail className="w-4 h-4" /> Email</a>}
+        {wa && <a href={wa} target="_blank" rel="noreferrer" onClick={() => trackClick(pro.id, 'whatsapp')} className="w-full py-3.5 bg-[#25D366] text-white font-bold text-center rounded-2xl">WhatsApp</a>}
+        {pro.phone && <a href={`tel:${pro.phone}`} onClick={() => trackClick(pro.id, 'phone')} className="flex-1 py-3.5 bg-[#0b3b34] text-white font-bold text-center rounded-2xl flex items-center justify-center gap-2"><Phone className="w-4 h-4" /> Telefono</a>}
+        {pro.email && <a href={`mailto:${pro.email}`} onClick={() => trackClick(pro.id, 'email')} className="flex-1 py-3.5 border border-[#dfe7e4] font-bold text-center rounded-2xl flex items-center justify-center gap-2 text-[#17201e]"><Mail className="w-4 h-4" /> Email</a>}
       </div>
       {viewer !== null && <PhotoViewer photos={photos} start={viewer} onClose={() => setViewer(null)} />}
     </div>

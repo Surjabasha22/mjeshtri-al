@@ -177,3 +177,24 @@ export async function sendTestPush(token) {
     body: JSON.stringify({ test: true }),
   }));
 }
+
+
+// ---- Matja e klikimeve te kontaktet
+export function trackClick(id, kind) {
+  try {
+    if (!id) return;
+    const key = `trk:${id}:${kind}`;
+    const last = Number(localStorage.getItem(key) || 0);
+    if (Date.now() - last < 10 * 60 * 1000) return; // i njëjti person nuk numërohet disa herë brenda 10 minutave
+    localStorage.setItem(key, String(Date.now()));
+    const body = JSON.stringify({ professional_id: id, kind });
+    if (navigator.sendBeacon && navigator.sendBeacon(`${API}/track`, new Blob([body], { type: 'application/json' }))) return;
+    fetch(`${API}/track`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+  } catch { /* nuk e prish faqen */ }
+}
+
+export async function adminStats(token, month) {
+  const qs = new URLSearchParams({ stats: '1' });
+  if (month) qs.set('month', month);
+  return j(await fetch(`${API}/admin?${qs}`, { headers: { Authorization: `Bearer ${token}` } }));
+}

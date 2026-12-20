@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { X, MapPin, Phone, Mail, Briefcase, Clock } from 'lucide-react';
 import { professionLabel, initials, whatsappLink } from './ProfessionalCard';
+import { trackClick } from '../lib/api';
 import PhotoViewer from './PhotoViewer';
 import SocialLinks from './SocialLinks';
 import { useBackClose } from '../lib/useBackClose';
 
-export default function ProfessionalModal({ pro, onClose }) {
+export default function ProfessionalModal({ pro, onClose, noTrack = false }) {
   const [viewer, setViewer] = useState(null);
   useBackClose(onClose);
   if (!pro) return null;
@@ -14,6 +15,7 @@ export default function ProfessionalModal({ pro, onClose }) {
   const photos = Array.isArray(pro.work_photos) ? pro.work_photos.filter(Boolean) : [];
   const fullName = `${pro.first_name || ''} ${pro.last_name || ''}`.trim();
   const wa = whatsappLink(pro.phone, pro.first_name);
+  const track = (kind) => { if (!noTrack) trackClick(pro.id, kind); };
 
   return (
     <div className="fixed inset-0 bg-black/70 z-[300] flex items-center justify-center p-4" onClick={onClose}>
@@ -71,17 +73,17 @@ export default function ProfessionalModal({ pro, onClose }) {
           )}
 
           {pro.is_demo && <div className="mb-3 rounded-2xl bg-[#fff8f2] border border-[#ffe0c2] text-[#9a4a00] text-sm p-3">Ky është një profil demonstrues, vetëm si shembull se si duket një profil.</div>}
-          <SocialLinks pro={pro} className="mb-4" />
+          <SocialLinks pro={pro} className="mb-4" noTrack={noTrack} />
           <a href={`/mjeshtri/${pro.id}`} className="block text-center text-sm text-[#0b3b34] font-semibold underline mb-3">Hap faqen e plotë të profilit</a>
           <div className="flex flex-wrap gap-3">
             {wa && (
-              <a href={wa} target="_blank" rel="noreferrer" className="w-full py-3.5 bg-[#25D366] text-white font-bold text-center rounded-2xl hover:bg-[#1ebe5b] transition-colors">WhatsApp</a>
+              <a href={wa} target="_blank" rel="noreferrer" onClick={() => track('whatsapp')} className="w-full py-3.5 bg-[#25D366] text-white font-bold text-center rounded-2xl hover:bg-[#1ebe5b] transition-colors">WhatsApp</a>
             )}
             {pro.phone && (
-              <a href={`tel:${pro.phone}`} className="flex-1 py-3.5 bg-[#0b3b34] text-white font-bold text-center rounded-2xl hover:bg-[#14584d] transition-colors flex items-center justify-center gap-2"><Phone className="w-4 h-4" /> Telefono</a>
+              <a href={`tel:${pro.phone}`} onClick={() => track('phone')} className="flex-1 py-3.5 bg-[#0b3b34] text-white font-bold text-center rounded-2xl hover:bg-[#14584d] transition-colors flex items-center justify-center gap-2"><Phone className="w-4 h-4" /> Telefono</a>
             )}
             {pro.email && (
-              <a href={`mailto:${pro.email}`} className="flex-1 py-3.5 border border-[#dfe7e4] font-bold text-center rounded-2xl hover:bg-[#f5f8f7] transition-colors flex items-center justify-center gap-2 text-[#17201e]"><Mail className="w-4 h-4" /> Email</a>
+              <a href={`mailto:${pro.email}`} onClick={() => track('email')} className="flex-1 py-3.5 border border-[#dfe7e4] font-bold text-center rounded-2xl hover:bg-[#f5f8f7] transition-colors flex items-center justify-center gap-2 text-[#17201e]"><Mail className="w-4 h-4" /> Email</a>
             )}
           </div>
         </div>
