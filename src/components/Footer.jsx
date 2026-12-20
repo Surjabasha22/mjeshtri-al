@@ -1,12 +1,16 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Hammer, Phone, Mail, MessageCircle } from 'lucide-react';
+import { Hammer, Phone, Mail, MessageCircle, Download } from 'lucide-react';
 import { fetchSettings } from '../lib/api';
 import { whatsappLink } from './ProfessionalCard';
+import { useInstall } from '../lib/install';
+import InstallHelp from './InstallHelp';
 
 export default function Footer() {
   const [s, setS] = useState({ public_phone: '', public_email: '' });
   useEffect(() => { fetchSettings().then(setS).catch(() => {}); }, []);
+  const { available, isIOS, install } = useInstall();
+  const [help, setHelp] = useState(false);
   const wa = whatsappLink(s.public_phone, '', 'Përshëndetje, kam një pyetje për Mjeshtri.al.');
   return (
     <footer className="bg-[#0b3b34] text-white/70">
@@ -25,6 +29,9 @@ export default function Footer() {
               <div className="space-y-1.5">
                 <div><a href="/#profesionistet" className="hover:text-white">Gjej profesionist</a></div>
                 <div><Link to="/regjistrohu" className="hover:text-white">Regjistrohu</Link></div>
+                {available && (
+                  <div><button onClick={async () => { if ((await install()) === 'help') setHelp(true); }} className="hover:text-white flex items-center gap-1.5"><Download className="w-3.5 h-3.5" /> Instalo aplikacionin</button></div>
+                )}
               </div>
             </div>
             <div>
@@ -51,6 +58,7 @@ export default function Footer() {
           © {new Date().getFullYear()} Mjeshtri.al — Të gjitha të drejtat e rezervuara.
         </div>
       </div>
+      {help && <InstallHelp isIOS={isIOS} onClose={() => setHelp(false)} />}
     </footer>
   );
 }
