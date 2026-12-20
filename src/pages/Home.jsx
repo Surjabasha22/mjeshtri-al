@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import InstallApp from '../components/InstallApp';
 import Hero from '../components/Hero';
 import StatsBar from '../components/StatsBar';
 import CategoriesGrid from '../components/CategoriesGrid';
@@ -33,6 +34,7 @@ export default function Home() {
     <>
       <Hero onSearch={onSearch} resetKey={resetKey} />
       <StatsBar />
+      <InstallApp />
       <CategoriesGrid onPick={onPickCategory} />
       <div ref={dirRef}>
         <ProfessionalsDirectory externalSearch={heroSearch} externalCategory={heroCategory} nonce={nonce} resetKey={resetKey} />
