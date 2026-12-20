@@ -220,7 +220,7 @@ export default function Register() {
 
           <label className="flex items-start gap-3 text-sm text-[#17201e] bg-[#f5f8f7] rounded-2xl p-4 cursor-pointer">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="w-5 h-5 mt-0.5 shrink-0 accent-[#0b3b34]" />
-            <span>Pranoj që emri, telefoni dhe të dhënat e tjera që plotësoj të shfaqen <b>publikisht</b> te Mjeshtri.al dhe që klientët mund të më kontaktojnë. Mund të kërkoj heqjen e profilit në çdo kohë.</span>
+            <span>Pranoj që emri, telefoni dhe të dhënat e tjera që plotësoj të shfaqen <b>publikisht</b> te Mjeshtri.al dhe që klientët mund të më kontaktojnë. Mund të kërkoj heqjen e profilit në çdo kohë. Lexova <a href="/privatesia" target="_blank" rel="noopener noreferrer" className="underline font-semibold text-[#0b3b34]">Politikën e privatësisë</a> dhe <a href="/kushtet" target="_blank" rel="noopener noreferrer" className="underline font-semibold text-[#0b3b34]">Kushtet e përdorimit</a>.</span>
           </label>
 
           <button type="submit" disabled={submitting} className="w-full h-14 bg-[#ff7a1a] hover:bg-[#df5e00] text-white font-bold rounded-2xl flex items-center justify-center gap-2 disabled:opacity-60 transition-colors">

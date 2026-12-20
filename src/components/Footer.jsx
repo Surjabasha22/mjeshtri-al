@@ -55,6 +55,10 @@ export default function Footer() {
           </div>
         </div>
         <div className="border-t border-white/10 mt-8 pt-6 text-white/50 text-xs">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mb-3 text-white/70 text-sm">
+            <Link to="/privatesia" className="hover:text-white">Politika e privatësisë</Link>
+            <Link to="/kushtet" className="hover:text-white">Kushtet e përdorimit</Link>
+          </div>
           © {new Date().getFullYear()} Mjeshtri.al — Të gjitha të drejtat e rezervuara.
         </div>
       </div>
