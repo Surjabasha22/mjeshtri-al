@@ -1,5 +1,6 @@
 import supabase from './db-client.js';
 import { corsHeaders, handleOptions } from './admin-auth.js';
+import { publicCache } from './cache.js';
 
 export default async function handler(req, res) {
   corsHeaders(res);
@@ -12,6 +13,7 @@ export default async function handler(req, res) {
         .select('*')
         .order('sort_order', { ascending: true });
       if (error) throw error;
+      publicCache(res, 300, 600);
       return res.status(200).json(data);
     }
     res.status(405).json({ error: 'Metoda nuk lejohet' });

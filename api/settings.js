@@ -1,4 +1,5 @@
 import supabase from './db-client.js';
+import { publicCache } from './cache.js';
 import { corsHeaders, handleOptions, requireAdmin } from './admin-auth.js';
 
 export default async function handler(req, res) {
@@ -12,6 +13,7 @@ export default async function handler(req, res) {
         .select('public_phone, public_email, rotation_hours')
         .limit(1)
         .single();
+      publicCache(res, 120, 300);
       return res.status(200).json(data || { public_phone: '', public_email: '', rotation_hours: 6 });
     }
 

@@ -39,13 +39,13 @@ export default function AdminDashboard({ token, onLogout }) {
 
   const loadCities = useCallback(async () => {
     setLoadingCities(true);
-    try { setCities(await fetchCities()); } catch { setCities([]); }
+    try { setCities(await fetchCities(true)); } catch { setCities([]); }
     finally { setLoadingCities(false); }
   }, []);
 
   useEffect(() => { loadPros(proStatus); }, [loadPros, proStatus]);
   useEffect(() => { loadCities(); }, [loadCities]);
-  useEffect(() => { fetchSettings().then(setSettings).catch(() => {}); }, []);
+  useEffect(() => { fetchSettings(true).then(setSettings).catch(() => {}); }, []);
 
   const flash = (m, e = '') => { setMsg(m); setErr(e); setTimeout(() => { setMsg(''); setErr(''); }, 3500); };
 

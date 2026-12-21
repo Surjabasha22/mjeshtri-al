@@ -1,6 +1,7 @@
 import supabase from './db-client.js';
 import { createHash } from 'node:crypto';
 import { corsHeaders, handleOptions } from './admin-auth.js';
+import { publicCache } from './cache.js';
 import { socialUrl } from './validators.js';
 import { notifyNewRegistration } from './notify.js';
 
@@ -31,6 +32,7 @@ export default async function handler(req, res) {
           .eq('id', id).eq('approved', true).maybeSingle();
         if (oneErr) throw oneErr;
         if (!one) return res.status(404).json({ error: 'Profili nuk u gjet' });
+        publicCache(res, 60, 120);
         return res.status(200).json(one);
       }
       // 1) Marrim vetëm ID-të e profileve që përputhen me filtrat.
@@ -81,6 +83,7 @@ export default async function handler(req, res) {
       const { data: full, error } = await supabase.from('professionals').select(COLS).in('id', pageIds);
       if (error) throw error;
       const byId = new Map((full || []).map((r) => [r.id, r]));
+      if (!search) publicCache(res, 60, 120); // kërkimet me tekst nuk ruhen
       return res.status(200).json(pageIds.map((i) => byId.get(i)).filter(Boolean));
     }
 

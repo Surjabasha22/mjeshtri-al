@@ -29,8 +29,8 @@ export default function EditProfileModal({ pro, token, onClose, onSaved }) {
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
 
   useEffect(() => {
-    fetchCategories().then(setCategories).catch(() => {});
-    fetchCities().then(setCities).catch(() => {});
+    fetchCategories(true).then(setCategories).catch(() => {});
+    fetchCities(true).then(setCities).catch(() => {});
   }, []);
 
   const cat = categories.find((c) => String(c.id) === String(f.category_id));

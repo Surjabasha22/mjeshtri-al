@@ -1,4 +1,5 @@
 import supabase from './db-client.js';
+import { publicCache } from './cache.js';
 import { corsHeaders, handleOptions, requireAdmin } from './admin-auth.js';
 
 export default async function handler(req, res) {
@@ -12,6 +13,7 @@ export default async function handler(req, res) {
         .select('*')
         .order('name', { ascending: true });
       if (error) throw error;
+      publicCache(res, 300, 600);
       return res.status(200).json(data);
     }
 

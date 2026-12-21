@@ -6,16 +6,16 @@ async function j(r) {
   return data;
 }
 
-export async function fetchCategories() {
-  return j(await fetch(`${API}/categories`));
+export async function fetchCategories(fresh = false) {
+  return j(await fetch(`${API}/categories${fresh ? `?_=${Date.now()}` : ''}`));
 }
 
-export async function fetchCities() {
-  return j(await fetch(`${API}/cities`));
+export async function fetchCities(fresh = false) {
+  return j(await fetch(`${API}/cities${fresh ? `?_=${Date.now()}` : ''}`));
 }
 
-export async function fetchSettings() {
-  return j(await fetch(`${API}/settings`));
+export async function fetchSettings(fresh = false) {
+  return j(await fetch(`${API}/settings${fresh ? `?_=${Date.now()}` : ''}`));
 }
 
 export async function fetchStats() {
