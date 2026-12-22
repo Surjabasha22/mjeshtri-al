@@ -1,7 +1,7 @@
 // Njoftim me email (Resend) kur dikush regjistrohet. Nëse çelësat mungojnë, nuk bën asgjë.
 // Mjedisi në Netlify: RESEND_API_KEY (e detyrueshme), NOTIFY_EMAIL (opsionale; përndryshe emaili i adminit),
 // NOTIFY_FROM (opsionale; përndryshe onboarding@resend.dev, që dërgon vetëm te emaili i llogarisë Resend).
-import * as webpush from 'web-push';
+import { sendWebPush } from './webpush.js';
 import supabase from './db-client.js';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -49,18 +49,19 @@ export async function pushTo(subs, payload) {
   const pub = process.env.VAPID_PUBLIC_KEY;
   const priv = process.env.VAPID_PRIVATE_KEY;
   if (!pub || !priv || !subs?.length) return { sent: 0, removed: 0 };
-  webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'mailto:admin@mjeshtri.al', pub, priv);
+  const vapid = { publicKey: pub, privateKey: priv, subject: process.env.VAPID_SUBJECT || 'mailto:admin@mjeshtri.al' };
   const body = JSON.stringify(payload);
   let sent = 0;
   const dead = [];
   await Promise.all(subs.map(async (s) => {
     try {
-      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, body, { TTL: 86400, timeout: 4000 });
-      sent += 1;
+      const status = await sendWebPush({ endpoint: s.endpoint, p256dh: s.p256dh, auth: s.auth }, body, vapid);
+      if (status >= 200 && status < 300) sent += 1;
+      // 404/410: pajisja nuk është më e regjistruar, e heqim.
+      else if (status === 404 || status === 410) dead.push(s.id);
+      else console.error('push error: status', status);
     } catch (err) {
-      // 404/410: pajisja nuk është më e regjistruar — e heqim.
-      if (err?.statusCode === 404 || err?.statusCode === 410) dead.push(s.id);
-      else console.error('push error:', err?.statusCode || err?.message);
+      console.error('push error:', err?.message || err);
     }
   }));
   if (dead.length) await supabase.from('push_subscriptions').delete().in('id', dead);

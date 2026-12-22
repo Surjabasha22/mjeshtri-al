@@ -1,5 +1,4 @@
 import supabase from './db-client.js';
-import { createHash } from 'node:crypto';
 import { corsHeaders, handleOptions } from './admin-auth.js';
 import { publicCache } from './cache.js';
 import { socialUrl } from './validators.js';
@@ -15,7 +14,13 @@ async function getRotationHours() {
   rotCache = { v: Math.min(Math.max(Number(data?.rotation_hours) || 6, 1), 168), t: Date.now() };
   return rotCache.v;
 }
-const rank = (id, seed) => parseInt(createHash('md5').update(`${id}:${seed}`).digest('hex').slice(0, 8), 16);
+// Hash i shpejtë 32-bit (FNV-1a + përzierje); mjafton për renditje të rrotulluar dhe kërkon pak CPU.
+const rank = (id, seed) => {
+  let h = (2166136261 ^ seed) >>> 0;
+  for (let i = 0; i < id.length; i += 1) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); }
+  h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15;
+  return h >>> 0;
+};
 
 export default async function handler(req, res) {
   corsHeaders(res);
