@@ -5,6 +5,7 @@ import { fetchProfessional, trackClick } from '../lib/api';
 import { professionLabel, initials, whatsappLink } from '../components/ProfessionalCard';
 import SocialLinks from '../components/SocialLinks';
 import PhotoViewer from '../components/PhotoViewer';
+import RatingBox from '../components/Rating';
 
 function setMeta(name, content, attr = 'name') {
   let el = document.head.querySelector(`meta[${attr}="${name}"]`);
@@ -68,6 +69,7 @@ export default function ProfessionalPage() {
       url,
       sameAs: [pro.facebook_url, pro.instagram_url, pro.google_maps_url].filter(Boolean),
       address: { '@type': 'PostalAddress', addressLocality: pro.city_name, addressRegion: pro.county || undefined, addressCountry: 'AL' },
+      aggregateRating: pro.rating_count > 0 ? { '@type': 'AggregateRating', ratingValue: pro.rating_avg, ratingCount: pro.rating_count, bestRating: 5, worstRating: 1 } : undefined,
       makesOffer: { '@type': 'Offer', itemOffered: { '@type': 'Service', name: job } },
     });
     document.head.appendChild(ld);
@@ -141,6 +143,7 @@ export default function ProfessionalPage() {
       )}
 
       {pro.is_demo && <div className="mb-4 rounded-2xl bg-[#fff8f2] border border-[#ffe0c2] text-[#9a4a00] text-sm p-3">Ky është një profil demonstrues, vetëm si shembull se si duket një profil.</div>}
+      <RatingBox pro={pro} />
       <SocialLinks pro={pro} className="mb-4" />
       <div className="flex flex-wrap gap-3">
         {wa && <a href={wa} target="_blank" rel="noreferrer" onClick={() => trackClick(pro.id, 'whatsapp')} className="w-full py-3.5 bg-[#25D366] text-white font-bold text-center rounded-2xl">WhatsApp</a>}

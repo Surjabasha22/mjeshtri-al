@@ -6,6 +6,21 @@ import { notifyNewRegistration } from './notify.js';
 
 const COLS = 'id, first_name, last_name, phone, email, category_name, custom_profession, city_name, county, description, experience, profile_photo_url, work_photos, facebook_url, instagram_url, google_maps_url, is_demo, created_at';
 
+// Shton yjet mesatarë, numrin e votave dhe pëlqimet. Nëse tabela nuk ekziston ende, faqja vazhdon pa to.
+async function withRatings(rows) {
+  try {
+    const ids = rows.map((r) => r.id);
+    if (!ids.length) return rows;
+    const { data, error } = await supabase.rpc('rating_stats', { p_ids: ids });
+    if (error) return rows;
+    const m = new Map((data || []).map((s) => [s.professional_id, s]));
+    return rows.map((r) => {
+      const s = m.get(r.id);
+      return { ...r, rating_avg: s?.avg_stars != null ? Number(s.avg_stars) : null, rating_count: Number(s?.n_stars || 0), likes: Number(s?.n_likes || 0) };
+    });
+  } catch { return rows; }
+}
+
 // Sa orë zgjat një "radhë" e profileve (merret nga cilësimet e adminit, e ruajtur 60 sekonda).
 let rotCache = { v: 6, t: 0 };
 async function getRotationHours() {
@@ -38,7 +53,7 @@ export default async function handler(req, res) {
         if (oneErr) throw oneErr;
         if (!one) return res.status(404).json({ error: 'Profili nuk u gjet' });
         publicCache(res, 60, 120);
-        return res.status(200).json(one);
+        return res.status(200).json((await withRatings([one]))[0]);
       }
       // 1) Marrim vetëm ID-të e profileve që përputhen me filtrat.
       let q = supabase
@@ -89,7 +104,7 @@ export default async function handler(req, res) {
       if (error) throw error;
       const byId = new Map((full || []).map((r) => [r.id, r]));
       if (!search) publicCache(res, 60, 120); // kërkimet me tekst nuk ruhen
-      return res.status(200).json(pageIds.map((i) => byId.get(i)).filter(Boolean));
+      return res.status(200).json(await withRatings(pageIds.map((i) => byId.get(i)).filter(Boolean)));
     }
 
     if (req.method === 'POST') {
