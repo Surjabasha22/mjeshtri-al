@@ -116,3 +116,19 @@ export function parseMonth(value) {
   if (typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value)) return value;
   return new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Tirane' }).slice(0, 7);
 }
+
+// ---- Abonimet ----
+// Çmimet mujore në Lekë të reja (duhet të përputhen me src/lib/plans.js).
+export const PLAN_PRICES = { statik: 500, aktiv: 1000 };
+export const PAY_METHODS = ['kesh', 'banke'];
+const isoDate = (d) => d.toISOString().slice(0, 10);
+export const todayISO = () => isoDate(new Date());
+// Shton muaj kalendarikë te një datë YYYY-MM-DD (31 janar + 1 muaj = 28/29 shkurt).
+export function addMonths(dateStr, n) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1 + n, 1));
+  const last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
+  t.setUTCDate(Math.min(d, last));
+  return isoDate(t);
+}
+export const isDateStr = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));

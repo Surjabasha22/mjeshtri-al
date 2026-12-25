@@ -225,3 +225,25 @@ export async function rateProfessional(id, patch) {
   try { localStorage.setItem(`mj:vote:${id}`, JSON.stringify({ stars: data.stars, liked: data.liked })); } catch { /* s'është kritike */ }
   return data;
 }
+
+export async function adminSubs(token) {
+  return j(await fetch(`${API}/admin?subs=1`, { headers: { Authorization: `Bearer ${token}` } }));
+}
+export async function adminSubUpdate(token, id, sub) {
+  return j(await fetch(`${API}/admin`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ id, sub }),
+  }));
+}
+export async function adminPay(token, id, payment) {
+  return j(await fetch(`${API}/admin`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ id, payment }),
+  }));
+}
+export async function adminUndoPayment(token, payment_id) {
+  return j(await fetch(`${API}/admin`, {
+    method: 'DELETE', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ payment_id }),
+  }));
+}
