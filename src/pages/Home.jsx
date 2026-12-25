@@ -4,6 +4,7 @@ import InstallApp from '../components/InstallApp';
 import Hero from '../components/Hero';
 import VoiceSearch from '../components/VoiceSearch';
 import StatsBar from '../components/StatsBar';
+import ProfileStrip from '../components/ProfileStrip';
 import CategoriesGrid from '../components/CategoriesGrid';
 import ProfessionalsDirectory from '../components/ProfessionalsDirectory';
 import HowItWorks from '../components/HowItWorks';
@@ -40,6 +41,7 @@ export default function Home() {
       <Hero onSearch={onSearch} resetKey={resetKey} />
       <VoiceSearch onVoice={onVoice} onType={onType} />
       <StatsBar />
+      <ProfileStrip />
       <InstallApp />
       <CategoriesGrid onPick={onPickCategory} />
       <div ref={dirRef}>
