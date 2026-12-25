@@ -23,8 +23,8 @@ export default function ProfessionalModal({ pro, onClose, noTrack = false }) {
     <div className="fixed inset-0 bg-black/70 z-[300] flex items-center justify-center p-4" onClick={onClose}>
       <div className="bg-white max-w-lg w-full rounded-3xl overflow-hidden relative max-h-[92vh] overflow-y-auto thin-scroll" onClick={(e) => e.stopPropagation()}>
         <div className="p-6">
-          <div className="flex justify-between items-start mb-5">
-            <div className="flex gap-4">
+          <div className="flex justify-between items-start gap-2 mb-5">
+            <div className="flex gap-4 min-w-0 flex-1">
               {pro.profile_photo_url ? (
                 <img src={pro.profile_photo_url} className="w-20 h-20 rounded-3xl object-cover" alt={fullName} />
               ) : (
@@ -38,8 +38,8 @@ export default function ProfessionalModal({ pro, onClose, noTrack = false }) {
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-2 flex-shrink-0">
-              <ShareButton pro={pro} />
+            <div className="flex items-center gap-1 flex-shrink-0">
+              <ShareButton pro={pro} compact />
               <button onClick={onClose} className="text-[#687572] hover:text-[#17201e] p-1" aria-label="Mbyll"><X className="w-5 h-5" /></button>
             </div>
           </div>
