@@ -12,6 +12,7 @@ import accountHandler from '../../api/account.js';
 import sitemapHandler from '../../api/sitemap.js';
 import pushHandler from '../../api/push.js';
 import trackHandler from '../../api/track.js';
+import rateHandler from '../../api/rate.js';
 
 const handlers = {
   categories: categoriesHandler,
@@ -25,6 +26,7 @@ const handlers = {
   sitemap: sitemapHandler,
   push: pushHandler,
   track: trackHandler,
+  rate: rateHandler,
 };
 
 export default async (request, context) => {

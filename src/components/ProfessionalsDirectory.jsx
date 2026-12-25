@@ -6,7 +6,7 @@ import { Search, X, Loader2, SearchX } from 'lucide-react';
 
 const PAGE = 12;
 
-export default function ProfessionalsDirectory({ externalSearch = '', externalCategory = '', nonce = 0, resetKey = 0 }) {
+export default function ProfessionalsDirectory({ externalSearch = '', externalCategory = '', externalCity = '', nonce = 0, resetKey = 0 }) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
   const [county, setCounty] = useState('');
@@ -32,6 +32,8 @@ export default function ProfessionalsDirectory({ externalSearch = '', externalCa
     if (nonce === 0) return;
     setSearch(externalSearch);
     setCategory(externalCategory);
+    setCounty('');
+    setCity(externalCity);
   }, [nonce]);
   // Klikim te logoja: pastro gjithçka.
   useEffect(() => {

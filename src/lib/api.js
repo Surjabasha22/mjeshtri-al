@@ -198,3 +198,30 @@ export async function adminStats(token, month) {
   if (month) qs.set('month', month);
   return j(await fetch(`${API}/admin?${qs}`, { headers: { Authorization: `Bearer ${token}` } }));
 }
+
+
+// ---- Pëlqime dhe yje
+function deviceId() {
+  try {
+    let d = localStorage.getItem('mj:device');
+    if (!d) {
+      d = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}-${Math.random().toString(16).slice(2)}`).replace(/[^A-Za-z0-9-]/g, '');
+      localStorage.setItem('mj:device', d);
+    }
+    return d;
+  } catch { return 'anon-' + Math.random().toString(16).slice(2).padEnd(16, '0'); }
+}
+
+export function myVote(id) {
+  try { return JSON.parse(localStorage.getItem(`mj:vote:${id}`) || '{}'); } catch { return {}; }
+}
+
+export async function rateProfessional(id, patch) {
+  const data = await j(await fetch(`${API}/rate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ professional_id: id, device: deviceId(), ...patch }),
+  }));
+  try { localStorage.setItem(`mj:vote:${id}`, JSON.stringify({ stars: data.stars, liked: data.liked })); } catch { /* s'është kritike */ }
+  return data;
+}

@@ -1,4 +1,5 @@
 import { MapPin, ArrowRight } from 'lucide-react';
+import { RatingSummary } from './Rating';
 
 export function professionLabel(pro) {
   const isOther = (pro?.category_name || '').toLowerCase() === 'të tjerë';
@@ -37,6 +38,7 @@ export default function ProfessionalCard({ pro, onView }) {
           <a href={`/mjeshtri/${pro.id}`} onClick={(e) => { e.preventDefault(); onView(pro); }} className="block font-bold text-[#17201e] truncate">{pro.first_name} {pro.last_name}</a>
           <div className="text-sm text-[#ff7a1a] font-semibold truncate">{displayCat}</div>
           {pro.is_demo && <span className="inline-block mt-1 text-[11px] font-bold text-[#9a4a00] bg-[#fff1e3] border border-[#ffe0c2] rounded-full px-2 py-0.5">Demonstrim</span>}
+          <RatingSummary pro={pro} />
           <div className="mt-2 flex items-center gap-1 text-sm text-[#687572]">
             <MapPin className="w-3.5 h-3.5 flex-shrink-0" /> <span className="truncate">{pro.city_name}{pro.county ? `, ${pro.county}` : ''}</span>
           </div>
