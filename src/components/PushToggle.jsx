@@ -21,11 +21,23 @@ export default function PushToggle({ token }) {
       try {
         const reg = await navigator.serviceWorker.getRegistration('/sw.js');
         const sub = reg ? await reg.pushManager.getSubscription() : null;
-        if (sub) setState('on');
-        else setState(Notification.permission === 'denied' ? 'denied' : 'off');
+        if (!sub) { setState(Notification.permission === 'denied' ? 'denied' : 'off'); return; }
+        // Abonimi i shfletuesit duhet të jetë edhe te serveri. Nëse çelësi VAPID ka ndryshuar, abonimi i vjetër nuk vlen më.
+        try {
+          const { publicKey } = await fetchPushKey();
+          const cur = sub.options?.applicationServerKey ? new Uint8Array(sub.options.applicationServerKey) : null;
+          const want = publicKey ? keyToBytes(publicKey) : null;
+          if (cur && want && (cur.length !== want.length || cur.some((v, i) => v !== want[i]))) {
+            await sub.unsubscribe();
+            setState('off'); setMsg('Çelësat e njoftimeve ndryshuan. Shtyp Aktivizo përsëri.');
+            return;
+          }
+          await savePushSubscription(token, sub.toJSON()); // riruan nëse mungon (idempotent)
+        } catch { /* nëse rrjeti dështon, e lëmë siç është */ }
+        setState('on');
       } catch { setState('off'); }
     })();
-  }, [supported]);
+  }, [supported, token]);
 
   const enable = async () => {
     setBusy(true); setMsg('');
@@ -59,7 +71,12 @@ export default function PushToggle({ token }) {
     setBusy(true); setMsg('');
     try {
       const r = await sendTestPush(token);
-      setMsg(r.sent ? 'U dërgua një njoftim prove. Duhet të të vijë brenda disa sekondash.' : 'Asnjë pajisje e regjistruar. Aktivizo njoftimet përsëri.');
+      if (r.sent) setMsg('U dërgua një njoftim prove. Duhet të të vijë brenda disa sekondash.');
+      else if (r.removed) {
+        // Shërbimi push na tha që pajisja nuk është më e vlefshme; e pastrojmë dhe kërkojmë aktivizim të ri.
+        try { const reg = await navigator.serviceWorker.getRegistration('/sw.js'); const s = reg && await reg.pushManager.getSubscription(); if (s) await s.unsubscribe(); } catch { /* asgjë */ }
+        setState('off'); setMsg('Kjo pajisje nuk ishte më e vlefshme. Shtyp Aktivizo për ta rregjistruar përsëri.');
+      } else setMsg('Njoftimi nuk u dërgua (asnjë pajisje e regjistruar ose gabim te shërbimi push). Çaktivizo dhe aktivizo përsëri.');
     } catch (e) { setMsg(e.message || 'Testi dështoi.'); } finally { setBusy(false); }
   };
 
