@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Share2, Check } from 'lucide-react';
 
 // Buton i vogël për të ndarë linkun e profilit (WhatsApp, Facebook, SMS...). Nëse pajisja nuk ka menunë e ndarjes, kopjon linkun.
-export default function ShareButton({ pro, className = '' }) {
+export default function ShareButton({ pro, className = '', compact = false }) {
   const [done, setDone] = useState(false);
   const name = `${pro.first_name || ''} ${pro.last_name || ''}`.trim();
   const url = `${window.location.origin}/mjeshtri/${pro.id}`;
@@ -24,9 +24,11 @@ export default function ShareButton({ pro, className = '' }) {
   return (
     <button
       type="button" onClick={share} aria-label="Ndaj profilin" title="Ndaj profilin"
-      className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-[#dfe7e4] bg-white text-[#0b3b34] text-xs font-bold hover:border-[#0b3b34] hover:bg-[#f5f8f7] transition-colors ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 h-9 ${compact ? 'w-9' : 'px-3'} rounded-full border border-[#dfe7e4] bg-white text-[#0b3b34] text-xs font-bold hover:border-[#0b3b34] hover:bg-[#f5f8f7] transition-colors ${className}`}
     >
-      {done ? <><Check className="w-4 h-4 text-emerald-600" /> U kopjua</> : <><Share2 className="w-4 h-4" /> Ndaj</>}
+      {done
+        ? <><Check className="w-4 h-4 text-emerald-600" />{!compact && ' U kopjua'}</>
+        : <><Share2 className="w-4 h-4" />{!compact && ' Ndaj'}</>}
     </button>
   );
 }
