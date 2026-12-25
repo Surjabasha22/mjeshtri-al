@@ -28,8 +28,6 @@ input[type="number"] {
 /* Rripi i mjeshtrave: lëviz vetë nga e djathta në të majtë; sa më shumë profile, aq më e gjatë kohëzgjatja (vendoset nga komponenti). */
 @keyframes mj-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .mj-marquee-track { display: flex; width: max-content; animation: mj-marquee var(--mj-dur, 30s) linear infinite; }
-.mj-marquee:hover .mj-marquee-track, .mj-marquee:focus-within .mj-marquee-track, .mj-marquee.is-paused .mj-marquee-track { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) {
-  .mj-marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
-  .mj-marquee-track { animation: none; }
-}
+.mj-marquee.is-paused .mj-marquee-track { animation-play-state: paused; }
+/* Ndalon me maus vetëm në pajisje me maus; në telefon një prekje nuk e ngec rripin. */
+@media (hover: hover) { .mj-marquee:hover .mj-marquee-track { animation-play-state: paused; } }
