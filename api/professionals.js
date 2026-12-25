@@ -3,6 +3,8 @@ import { corsHeaders, handleOptions } from './admin-auth.js';
 import { publicCache } from './cache.js';
 import { socialUrl } from './validators.js';
 import { notifyNewRegistration } from './notify.js';
+import { siteUrl } from './site.js';
+import { tooMany } from './ratelimit.js';
 
 const COLS = 'id, first_name, last_name, phone, email, category_name, custom_profession, city_name, county, description, experience, profile_photo_url, work_photos, facebook_url, instagram_url, google_maps_url, is_demo, created_at';
 
@@ -109,6 +111,10 @@ export default async function handler(req, res) {
 
     if (req.method === 'POST') {
       const b = req.body || {};
+      // Deri në 5 regjistrime në orë për rrjet, dhe 15 në ditë.
+      if (await tooMany(req, 'register', 5, 3600) || await tooMany(req, 'register-day', 15, 86400)) {
+        return res.status(429).json({ error: 'Shumë regjistrime nga ky rrjet. Provo përsëri më vonë.' });
+      }
       if (b.consent !== true) {
         return res.status(400).json({ error: 'Duhet të pranosh që të dhënat e tua të shfaqen publikisht.' });
       }
@@ -204,8 +210,7 @@ export default async function handler(req, res) {
         .select()
         .single();
       if (error) throw error;
-      const host = req.headers['x-forwarded-host'] || req.headers.host || 'mjeshtri-al.netlify.app';
-      await notifyNewRegistration(prof, (process.env.SITE_URL || `https://${host}`).replace(/\/$/, ''));
+      await notifyNewRegistration(prof, siteUrl());
       return res.status(201).json({ ok: true, id: data.id });
     }
 

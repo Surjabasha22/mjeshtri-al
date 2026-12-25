@@ -13,6 +13,7 @@ import sitemapHandler from '../../api/sitemap.js';
 import pushHandler from '../../api/push.js';
 import trackHandler from '../../api/track.js';
 import rateHandler from '../../api/rate.js';
+import robotsHandler from '../../api/robots.js';
 
 const handlers = {
   categories: categoriesHandler,
@@ -27,6 +28,7 @@ const handlers = {
   push: pushHandler,
   track: trackHandler,
   rate: rateHandler,
+  robots: robotsHandler,
 };
 
 export default async (request, context) => {
@@ -35,7 +37,7 @@ export default async (request, context) => {
   // prandaj emrin e rrugës e marrim nga pathname kur ?path= mungon.
   const pathParam = url.searchParams.get('path')
     || url.pathname.replace(/^\/(?:\.netlify\/functions\/)?(?:api\/?)?/, '');
-  const name = pathParam.split('/')[0].replace(/\.xml$/, '');
+  const name = pathParam.split('/')[0].replace(/\.(xml|txt)$/, '');
   const handler = handlers[name];
 
   if (!handler) {

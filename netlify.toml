@@ -7,6 +7,25 @@
 
 # Route every /api/* request to the Netlify Function adapter.
 # :splat carries the route name (e.g. "professionals"); original query params are preserved.
+# Adresa e vjetër te Netlify ridrejtohet te adresa kryesore (Cloudflare). /api përdor 308 që POST-et të mos kthehen në GET.
+[[redirects]]
+  from = "https://mjeshtri-al.netlify.app/api/*"
+  to = "https://mjeshtri-al.pages.dev/api/:splat"
+  status = 308
+  force = true
+
+[[redirects]]
+  from = "https://mjeshtri-al.netlify.app/*"
+  to = "https://mjeshtri-al.pages.dev/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/robots.txt"
+  to = "/.netlify/functions/api?path=robots"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/sitemap.xml"
   to = "/.netlify/functions/api?path=sitemap"

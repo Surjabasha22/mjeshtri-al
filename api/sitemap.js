@@ -1,11 +1,11 @@
 import supabase from './db-client.js';
+import { siteUrl } from './site.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export default async function handler(req, res) {
   try {
-    const host = req.headers['x-forwarded-host'] || req.headers.host || 'mjeshtri-al.netlify.app';
-    const base = (process.env.SITE_URL || `https://${host}`).replace(/\/$/, '');
+    const base = siteUrl();
 
     const { data, error } = await supabase
       .from('professionals')

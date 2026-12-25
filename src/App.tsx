@@ -8,6 +8,7 @@ import Admin from './pages/Admin';
 import ProfessionalPage from './pages/ProfessionalPage';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
+import NotFound from './pages/NotFound';
 
 export default function App() {
   return (
@@ -21,7 +22,7 @@ export default function App() {
             <Route path="/privatesia" element={<><Header /><main className="flex-1"><Privacy /></main><Footer /></>} />
             <Route path="/kushtet" element={<><Header /><main className="flex-1"><Terms /></main><Footer /></>} />
             <Route path="/admin" element={<Admin />} />
-            <Route path="*" element={<><Header /><main className="flex-1"><Home /></main><Footer /></>} />
+            <Route path="*" element={<><Header /><main className="flex-1"><NotFound /></main><Footer /></>} />
           </Routes>
         </div>
       </BrowserRouter>

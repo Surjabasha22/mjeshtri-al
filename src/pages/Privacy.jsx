@@ -4,7 +4,7 @@ export default function Privacy() {
   return (
     <LegalPage
       title="Politika e privatësisë"
-      updated="20 dhjetor 2026"
+      updated="25 dhjetor 2026"
       metaDescription="Si i mbledh, i përdor dhe i mbron të dhënat personale Mjeshtri.al, dhe cilat janë të drejtat e tua."
       intro="Mjeshtri.al është një katalog që lidh klientët me profesionistë (zanatçi, ustallarë etj.) në Shqipëri. Këtu shpjegojmë qartë çfarë të dhënash mbledhim, pse, kush i sheh dhe si mund t'i kontrollosh."
     >
@@ -27,7 +27,9 @@ export default function Privacy() {
         <ul>
           <li>Nuk kërkojmë llogari dhe nuk të kërkojmë emër apo telefon për të kërkuar profesionistë.</li>
           <li>Numërojmë klikimet te butonat e kontaktit të një profili (Telefono, WhatsApp, Email, rrjete sociale). Kjo ruan vetëm profilin, llojin e klikimit dhe kohën, <b>pa asnjë të dhënë për ty</b> (pa IP dhe pa të dhëna të pajisjes).</li>
-          <li>Në pajisjen tënde ruajmë vetëm gjëra teknike të vogla (p.sh. që të mos numërohet i njëjti klikim disa herë brenda 10 minutave, ose që kartela e instalimit të mos shfaqet përsëri gjatë së njëjtës vizitë).</li>
+          <li>Kur jep yje ose pëlqim te një profil, ruajmë vlerësimin dhe dy kode të ngatërruara (hash) që nuk kthehen dot mbrapsht: një për pajisjen tënde dhe një për adresën IP. I përdorim vetëm që një pajisje të votojë një herë për profil dhe të kufizojmë abuzimin. <b>Nuk ruajmë emrin tënd, telefonin, adresën IP të plotë apo ndonjë të dhënë tjetër që të identifikon drejtpërdrejt.</b></li>
+          <li>Kur përdor kërkimin me zë, zëri përpunohet nga shërbimi i njohjes së zërit i shfletuesit tënd (në Chrome, nga Google). Ne nuk e marrim dhe nuk e ruajmë zërin; përdorim vetëm tekstin e njohur për të zgjedhur kategorinë dhe qytetin.</li>
+          <li>Në pajisjen tënde ruajmë vetëm gjëra teknike të vogla (p.sh. që të mos numërohet i njëjti klikim disa herë brenda 10 minutave, një kod i rastësishëm i pajisjes dhe vlerësimet që ke dhënë, ose që kartela e instalimit të mos shfaqet përsëri gjatë së njëjtës vizitë).</li>
         </ul>
       </section>
 
@@ -50,7 +52,7 @@ export default function Privacy() {
         <h2>5. Me kë i ndajmë të dhënat</h2>
         <ul>
           <li><b>Supabase</b> ruan databazën dhe fotot (serverët janë në Bashkimin Evropian).</li>
-          <li><b>Netlify</b> strehon faqen dhe përpunon kërkesat teknike.</li>
+          <li><b>Cloudflare</b> strehon faqen dhe përpunon kërkesat teknike (p.sh. adresën IP të vizitorit, për shpërndarjen dhe sigurinë e faqes).</li>
           <li><b>Google Fonts</b> ofron shkronjat e faqes; kur e hap faqen, shfletuesi yt kontakton Google për to.</li>
           <li><b>Rrjetet sociale:</b> kur klikon një lidhje te Facebook, Instagram, Google Maps ose WhatsApp, del nga faqja jonë dhe zbatohen rregullat e tyre.</li>
         </ul>
@@ -59,7 +61,7 @@ export default function Privacy() {
 
       <section>
         <h2>6. Sa kohë i ruajmë</h2>
-        <p>Të dhënat e profilit i ruajmë për sa kohë profili është aktiv. Kur kërkon heqjen e tij, e fshijmë profilin, fotot dhe klikimet përkatëse. Statistikat e përgjithshme (pa të dhëna personale) mund të mbahen më gjatë.</p>
+        <p>Të dhënat e profilit i ruajmë për sa kohë profili është aktiv. Kur kërkon heqjen e tij, e fshijmë profilin, fotot, klikimet dhe vlerësimet përkatëse. Statistikat e përgjithshme (pa të dhëna personale) mund të mbahen më gjatë.</p>
       </section>
 
       <section>
