@@ -29,6 +29,7 @@ export default function Footer() {
               <div className="space-y-1.5">
                 <div><a href="/#profesionistet" className="hover:text-white">Gjej profesionist</a></div>
                 <div><Link to="/regjistrohu" className="hover:text-white">Regjistrohu</Link></div>
+                <div><Link to="/abonimi" className="hover:text-white">Abonimi dhe pagesat</Link></div>
                 {available && (
                   <div><button onClick={async () => { if ((await install()) === 'help') setHelp(true); }} className="hover:text-white flex items-center gap-1.5"><Download className="w-3.5 h-3.5" /> Instalo aplikacionin</button></div>
                 )}

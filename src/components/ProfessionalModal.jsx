@@ -5,6 +5,7 @@ import { trackClick } from '../lib/api';
 import PhotoViewer from './PhotoViewer';
 import SocialLinks from './SocialLinks';
 import RatingBox from './Rating';
+import ShareButton from './ShareButton';
 import { useBackClose } from '../lib/useBackClose';
 
 export default function ProfessionalModal({ pro, onClose, noTrack = false }) {
@@ -37,7 +38,10 @@ export default function ProfessionalModal({ pro, onClose, noTrack = false }) {
                 </div>
               </div>
             </div>
-            <button onClick={onClose} className="text-[#687572] hover:text-[#17201e] p-1" aria-label="Mbyll"><X className="w-5 h-5" /></button>
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <ShareButton pro={pro} />
+              <button onClick={onClose} className="text-[#687572] hover:text-[#17201e] p-1" aria-label="Mbyll"><X className="w-5 h-5" /></button>
+            </div>
           </div>
 
           {pro.description && (

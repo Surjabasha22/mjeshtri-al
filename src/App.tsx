@@ -9,6 +9,7 @@ import ProfessionalPage from './pages/ProfessionalPage';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
 import NotFound from './pages/NotFound';
+import Pricing from './pages/Pricing';
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
             <Route path="/" element={<><Header /><main className="flex-1"><Home /></main><Footer /></>} />
             <Route path="/regjistrohu" element={<><Header /><main className="flex-1"><Register /></main><Footer /></>} />
             <Route path="/mjeshtri/:id" element={<><Header /><main className="flex-1"><ProfessionalPage /></main><Footer /></>} />
+            <Route path="/abonimi" element={<><Header /><main className="flex-1"><Pricing /></main><Footer /></>} />
             <Route path="/privatesia" element={<><Header /><main className="flex-1"><Privacy /></main><Footer /></>} />
             <Route path="/kushtet" element={<><Header /><main className="flex-1"><Terms /></main><Footer /></>} />
             <Route path="/admin" element={<Admin />} />

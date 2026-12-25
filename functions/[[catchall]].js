@@ -1,5 +1,5 @@
 // Adresat që nuk ekzistojnë kthejnë 404 të vërtetë (jo faqen kryesore me kod 200), që Google të mos i indeksojë.
-const ROUTES = new Set(['/', '/regjistrohu', '/privatesia', '/kushtet', '/admin']);
+const ROUTES = new Set(['/', '/regjistrohu', '/privatesia', '/kushtet', '/abonimi', '/admin']);
 
 export async function onRequest({ request, env }) {
   const res = await env.ASSETS.fetch(request);

@@ -6,6 +6,7 @@ import { professionLabel, initials, whatsappLink } from '../components/Professio
 import SocialLinks from '../components/SocialLinks';
 import PhotoViewer from '../components/PhotoViewer';
 import RatingBox from '../components/Rating';
+import ShareButton from '../components/ShareButton';
 
 function setMeta(name, content, attr = 'name') {
   let el = document.head.querySelector(`meta[${attr}="${name}"]`);
@@ -95,7 +96,10 @@ export default function ProfessionalPage() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-10">
-      <Link to="/" className="inline-flex items-center gap-1 text-sm text-[#0b3b34] font-semibold mb-6"><ArrowLeft className="w-4 h-4" /> Të gjithë profesionistët</Link>
+      <div className="flex items-center justify-between gap-3 mb-6">
+        <Link to="/" className="inline-flex items-center gap-1 text-sm text-[#0b3b34] font-semibold"><ArrowLeft className="w-4 h-4" /> Të gjithë profesionistët</Link>
+        <ShareButton pro={pro} />
+      </div>
       <div className="flex gap-5 items-center mb-6">
         {pro.profile_photo_url ? (
           <img src={pro.profile_photo_url} alt={fullName} className="w-24 h-24 rounded-3xl object-cover" />

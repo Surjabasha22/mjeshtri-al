@@ -5,6 +5,7 @@ import Hero from '../components/Hero';
 import VoiceSearch from '../components/VoiceSearch';
 import StatsBar from '../components/StatsBar';
 import ProfileStrip from '../components/ProfileStrip';
+import SubscribeBand from '../components/SubscribeBand';
 import CategoriesGrid from '../components/CategoriesGrid';
 import ProfessionalsDirectory from '../components/ProfessionalsDirectory';
 import HowItWorks from '../components/HowItWorks';
@@ -49,6 +50,7 @@ export default function Home() {
       </div>
       <HowItWorks />
       <CTA />
+      <SubscribeBand />
     </>
   );
 }

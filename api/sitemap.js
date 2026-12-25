@@ -19,6 +19,7 @@ export default async function handler(req, res) {
     const urls = [
       `<url><loc>${esc(base)}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>`,
       `<url><loc>${esc(base)}/regjistrohu</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>`,
+      `<url><loc>${esc(base)}/abonimi</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>`,
       `<url><loc>${esc(base)}/privatesia</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>`,
       `<url><loc>${esc(base)}/kushtet</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>`,
       ...(data || []).map((p) =>
