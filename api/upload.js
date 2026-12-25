@@ -1,5 +1,6 @@
 import supabase from './db-client.js';
 import { corsHeaders, handleOptions } from './admin-auth.js';
+import { tooMany } from './ratelimit.js';
 
 const MAX_BYTES = 4 * 1024 * 1024; // 4MB (Netlify pranon ~6MB për kërkesë)
 
@@ -18,6 +19,8 @@ export default async function handler(req, res) {
 
   try {
     if (req.method === 'POST') {
+      // Deri në 30 foto në orë për rrjet (profili lejon 7, ndaj mbetet shumë vend edhe për rrjete të përbashkëta).
+      if (await tooMany(req, 'upload', 30, 3600)) return res.status(429).json({ error: 'Shumë ngarkime nga ky rrjet. Provo pas pak.' });
       const { fileBase64 } = req.body || {};
       if (!fileBase64 || typeof fileBase64 !== 'string') {
         return res.status(400).json({ error: 'Mungon skedari' });

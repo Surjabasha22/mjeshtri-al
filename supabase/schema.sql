@@ -172,3 +172,13 @@ language sql stable set search_path = public as $$
   group by professional_id $$;
 revoke all on function public.rating_stats(uuid[]) from public, anon, authenticated;
 grant execute on function public.rating_stats(uuid[]) to service_role;
+
+-- 14) Kufij kundër spam-it (regjistrime dhe ngarkime fotosh sipas IP, vetëm hash)
+create table if not exists public.rate_events (
+  id         bigint generated always as identity primary key,
+  ip_hash    text not null,
+  kind       text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists rate_events_lookup_idx on public.rate_events (kind, ip_hash, created_at);
+alter table public.rate_events enable row level security;
