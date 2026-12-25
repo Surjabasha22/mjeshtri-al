@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Pause, Play } from 'lucide-react';
 import { fetchProfessionals } from '../lib/api';
 import { professionLabel, initials } from './ProfessionalCard';
 import ProfessionalModal from './ProfessionalModal';
@@ -8,6 +9,7 @@ export default function ProfileStrip() {
   const [pros, setPros] = useState([]);
   const [selected, setSelected] = useState(null);
   const [paused, setPaused] = useState(false);
+  const [manual, setManual] = useState(false); // ndalur me butonin
 
   useEffect(() => {
     let alive = true;
@@ -49,9 +51,13 @@ export default function ProfileStrip() {
           <span className="text-xs font-bold tracking-[1.5px] text-[#9fd0c4]">NË MJESHTRI.AL</span>
           <h2 className="text-2xl md:text-3xl font-black tracking-tight text-white mt-1">Mjeshtrat që na kanë zgjedhur</h2>
         </div>
+        <button type="button" onClick={() => setManual((m) => !m)} aria-pressed={manual} aria-label={manual ? 'Vazhdo lëvizjen' : 'Ndalo lëvizjen'}
+          className="flex-shrink-0 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors">
+          {manual ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+        </button>
       </div>
       <div
-        className={`mj-marquee overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)] ${paused ? 'is-paused' : ''}`}
+        className={`mj-marquee overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)] ${paused || manual ? 'is-paused' : ''}`}
         onTouchStart={() => setPaused(true)} onTouchEnd={() => setTimeout(() => setPaused(false), 2500)}
       >
         <div className="mj-marquee-track" style={{ '--mj-dur': `${duration}s` }}>
