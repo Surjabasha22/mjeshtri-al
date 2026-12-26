@@ -7,6 +7,8 @@ import ProfessionalModal from './ProfessionalModal';
 import EditProfileModal from './EditProfileModal';
 import PushToggle from './PushToggle';
 import StatsPanel from './StatsPanel';
+import SubscriptionsPanel from './SubscriptionsPanel';
+import { fmtDateTime } from '../lib/subscription';
 import { professionLabel, initials } from './ProfessionalCard';
 import {
   Hammer, LogOut, Users, MapPin, Settings, Lock, Check, X, Trash2, Plus,
@@ -30,6 +32,7 @@ export default function AdminDashboard({ token, onLogout }) {
   const [err, setErr] = useState('');
   const [viewPro, setViewPro] = useState(null);
   const [editPro, setEditPro] = useState(null);
+  const [statsView, setStatsView] = useState('subs');
 
   const loadPros = useCallback(async (status) => {
     setLoadingPros(true);
@@ -150,6 +153,7 @@ export default function AdminDashboard({ token, onLogout }) {
                         </div>
                         <div className="text-sm text-[#ff7a1a] font-semibold">{lbl}</div>
                         <div className="text-xs text-[#687572] mt-0.5">{p.city_name}{p.county ? `, ${p.county}` : ''} • {p.phone}{p.email ? ` • ${p.email}` : ''}</div>
+                        <div className="text-xs text-[#687572] mt-0.5">Regjistruar: <b className="text-[#17201e]">{fmtDateTime(p.created_at)}</b></div>
                       </div>
                       <div className="flex items-center gap-2">
                         <button onClick={() => setEditPro(p)} className="h-10 px-3 bg-[#ff7a1a] hover:bg-[#df5e00] text-white rounded-2xl text-sm font-semibold flex items-center gap-1" title="Ndrysho"><Pencil className="w-4 h-4" /> Ndrysho</button>
@@ -169,7 +173,16 @@ export default function AdminDashboard({ token, onLogout }) {
           </div>
         )}
 
-        {tab === 'stats' && <StatsPanel token={token} />}
+        {tab === 'stats' && (
+          <>
+            <div className="flex gap-2 mb-4">
+              {[['subs', 'Regjistrimet dhe abonimet'], ['clicks', 'Klikimet']].map(([id, lb]) => (
+                <button key={id} onClick={() => setStatsView(id)} className={`px-4 h-10 rounded-2xl text-sm font-semibold border ${statsView === id ? 'bg-[#ff7a1a] text-white border-[#ff7a1a]' : 'bg-white border-[#dfe7e4] text-[#17201e]'}`}>{lb}</button>
+              ))}
+            </div>
+            {statsView === 'subs' ? <SubscriptionsPanel token={token} /> : <StatsPanel token={token} />}
+          </>
+        )}
         {tab === 'cities' && (
           <div className="grid md:grid-cols-3 gap-6">
             <div className="md:col-span-1">
